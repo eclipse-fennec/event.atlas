@@ -39,11 +39,20 @@ jobs:
         org.eclipse.fennec.event.atlas.mapping/generated/org.eclipse.fennec.event.atlas.mapping.jar
     secrets: inherit
 
+  # The image is built from the release-jars artifact of the release job above,
+  # so the jar it embeds is the jar published to Maven in that same Gradle
+  # invocation. Declarative staging: the runtime jar plus the runtime tree
+  # (eclipse-fennec/.github, docs/ci-cd-reusable-workflows.md §5.7).
   container:
     needs: release
-    uses: ./.github/workflows/reusable-container.yml
+    uses: eclipse-fennec/.github/.github/workflows/reusable-container.yml@5b25efac2c99c0f88252d1a45302b8a1ae5876ce # v1.4.0
     with:
+      image-name: event.atlas
       docker-label: snapshot
+      docker-context: docker/eventatlas
+      runtime-jar: eventatlas.runtime_docker.jar
+      runtime-dir: org.eclipse.fennec.event.atlas.mapping.runtime/runtime
+      version-jar: org.eclipse.fennec.event.atlas.mapping.jar
     secrets: inherit
 
   docs:

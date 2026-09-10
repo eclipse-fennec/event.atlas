@@ -8,7 +8,8 @@ the client is wired but points at a placeholder URI, see the environment table).
 
 Published by CI as `docker.io/eclipsefennec/event.atlas` and
 `ghcr.io/eclipse-fennec/event.atlas` (tags: `snapshot` / `latest` plus the bundle
-version); see `.github/workflows/reusable-container.yml`.
+version); see the `container` job in `.github/workflows/snapshot.yml` and `release.yml`, which calls
+`reusable-container.yml` in `eclipse-fennec/.github`.
 
 ## Content layout
 

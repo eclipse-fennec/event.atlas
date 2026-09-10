@@ -1266,7 +1266,7 @@ to non-published docs into GitHub blob URLs. The generated dirs are git-ignored.
 
 PRs merge into **`snapshot`** (snapshot artifacts published from there); releases are cut from
 the protected **`main`** branch. Workflows delegate to **SHA-pinned reusable workflows in
-`eclipse-fennec/.github`**, except the repo-local container job:
+`eclipse-fennec/.github`**:
 
 - `build.yml` — `reusable-verify.yml` on PRs and every branch except `main`/`snapshot`; its
   `extra-gradle-tasks` re-resolve `launch.bndrun` and export the docker runtime jar, so a bndrun
@@ -1276,9 +1276,10 @@ the protected **`main`** branch. Workflows delegate to **SHA-pinned reusable wor
   gated by `needs:`. The release job exports `eventatlas.runtime_docker.jar` **in the same build
   that publishes to Maven** and uploads it (plus the mapping bundle jar, for the version tag) as
   the `release-jars` artifact.
-- `reusable-container.yml` (repo-local) — does *not* rebuild the jar; it downloads `release-jars`,
-  reads `Bundle-Version` out of the mapping jar with the bnd CLI, stages `docker/eventatlas/content/`
-  and pushes `docker.io/eclipsefennec/event.atlas` and `ghcr.io/eclipse-fennec/event.atlas`
+- `reusable-container.yml` (central, in `eclipse-fennec/.github`, since #51; the callers pass
+  image name, docker context, runtime jar, runtime dir and version jar) — does *not* rebuild the
+  jar; it downloads `release-jars`, reads `Bundle-Version` out of the mapping jar with the bnd
+  CLI, stages `docker/eventatlas/content/` and pushes `docker.io/eclipsefennec/event.atlas` and `ghcr.io/eclipse-fennec/event.atlas`
   (amd64 + arm64/v8), tagged `snapshot`/`latest` plus that version. Needs the
   `DOCKER_USERNAME`/`DOCKER_API_TOKEN` secrets and `packages: write` (GHCR).
 - `sbom.yml` — `./gradlew assemble sbom`, Trivy scan of the docker runtime's SBOM, bnd update
