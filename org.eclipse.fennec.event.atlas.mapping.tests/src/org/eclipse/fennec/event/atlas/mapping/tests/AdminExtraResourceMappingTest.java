@@ -14,7 +14,6 @@
 package org.eclipse.fennec.event.atlas.mapping.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -57,8 +56,14 @@ import org.osgi.util.promise.PromiseFactory;
  * <p>
  * The admin's five resources are fixed, so the engine gives the provider an admin of an
  * {@code Admin} subclass that declares the extra one. Only a real gateway shows that the
- * exchange is accepted, that the value is then readable, and - the limit worth pinning - that
- * the snapshot consumers do not see it, because they build from what the model DECLARES.
+ * exchange is accepted and that the value is then readable.
+ * <p>
+ * <b>The extra resource is fully visible now.</b> It used to be readable only through the
+ * instance-based {@code twin.getResource}: the declaration-based lookups built from what the
+ * model declares, so {@code provider.getServices()} did not list it and
+ * {@code twin.snapshotResource} answered null - which kept it out of SensorThings. The
+ * gateway supports the retyped admin since the {@code 0.0.2.202611241313} snapshot, so both
+ * lookups find it and the limit this test used to pin is gone.
  */
 @ExtendWith(BundleContextExtension.class)
 @ExtendWith(ServiceExtension.class)
@@ -106,18 +111,18 @@ public class AdminExtraResourceMappingTest {
 	}
 
 	@Test
-	@DisplayName("The extra resource is invisible to the declaration-based lookups")
-	void extraAdminResource_isNotInTheDeclaration() throws Exception {
+	@DisplayName("The extra resource is found by the declaration-based lookups as well")
+	void extraAdminResource_isInTheDeclaration() throws Exception {
 		mappingRegistry.registerModelMapping(mapping(true));
 		instancePusher.pushInstance(reports());
 
 		inTwin((twin, modelManager) -> {
 			SensinactProvider provider = twin.getProvider(MODEL, PROVIDER);
 			assertNotNull(provider);
-			assertFalse(provider.getServices().get("admin").getResources().containsKey(EXTRA),
-					"the declared admin service cannot carry it");
-			assertNull(twin.snapshotResource(PROVIDER, "admin", EXTRA),
-					"a snapshot builds from the declaration, so SensorThings does not see it");
+			assertTrue(provider.getServices().get("admin").getResources().containsKey(EXTRA),
+					"the declared admin service carries the extra resource");
+			assertNotNull(twin.snapshotResource(PROVIDER, "admin", EXTRA),
+					"a snapshot carries it too, so SensorThings sees it");
 		});
 	}
 

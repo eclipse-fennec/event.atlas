@@ -231,4 +231,5 @@
 	org.eclipse.fennec.m2x.ocl.parser;version='[0.1.1,0.1.2)',\
 	org.eclipse.fennec.m2x.unit;version='[0.1.1,0.1.2)',\
 	org.osgi.service.cm;version='[1.6.1,1.6.2)',\
-	io.cloudevents.model;version='[1.0.2,1.0.3)'
+	io.cloudevents.model;version='[1.0.2,1.0.3)',\
+	org.jspecify.jspecify;version='[1.0.1,1.0.2)'

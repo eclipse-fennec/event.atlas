@@ -201,6 +201,14 @@ org.eclipse.fennec.codec:org.eclipse.fennec.codec.workspace.library:0.1.0-SNAPSH
 org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.library.workspace:0.1.1-SNAPSHOT
 org.eclipse.fennec.models:org.eclipse.fennec.common.models.library:0.0.1-SNAPSHOT
 
+# JSpecify nullness annotations. The SensiNact gateway's geo-json bundle imports
+# org.jspecify.annotations [1.0,2) as of gateway PR #765 (first in the 0.0.2.202611241313
+# snapshot), and the Eclipse SensiNact repos do not host third-party artifacts - so without
+# this entry every bndrun here, and the tests project's test.bndrun, stop resolving:
+#   geo-json cannot be resolved => org.jspecify.annotations could not be provided.
+# The jar carries its own OSGi metadata and exports the package at the artifact version.
+org.jspecify:jspecify:1.0.1
+
 # Dropwizard metrics - the sensinact gateway core's metrics support. cnf/ext/sensinact.maven
 # also pins it, but the Eclipse SensiNact repos do not serve third-party artifacts, so it has
 # to be declared here to be fetchable on a clean CI runner.

@@ -74,9 +74,10 @@ scans the SBOM with Trivy and **fails on fixable HIGH/CRITICAL findings**; `bndV
 version within the policy. A fix is a version bump in `cnf/ext/central.mvn` plus a re-resolve of
 the three runtime bndruns. The SBOM target list is `sbomBndruns` in the root `build.gradle`.
 
-Baseline as of 2026-11-04: `./gradlew clean build` is green — **86 OSGi tests, 0 `@Disabled`**
-— plus **391 plain-JUnit tests** across eleven projects. The
-mapping project contributes 160 of them (`ProviderModelMapperTest`, `ChangeRuleFilterImplTest`,
+Baseline as of 2026-11-30: `./gradlew clean build` is green — **119 OSGi tests, 1 `@Disabled`**
+(`ModelManagerAdminResourceProbeTest`, a destructive probe that adds a dynamic attribute to the
+shared generated `Admin` EClass) — plus **496 plain-JUnit tests** across eleven projects. The
+mapping project contributes 252 of them (`ProviderModelMapperTest`, `ChangeRuleFilterImplTest`,
 `BindingResolverTest`, `MappingProfileValidationTest`, `GeneratedResourceValidationTest`,
 `DynamicMappingPackageTest`, `AdminResourceGateTest`, `CollectionFilterTest`,
 `FilteredServiceSourceTest`, the #91 set — `ValueConverterMappingTest`,
