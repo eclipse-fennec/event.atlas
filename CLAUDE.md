@@ -1051,19 +1051,26 @@ EPackages a runtime maps must be registered in that runtime.
   `history-api` exports. **The hazard is now a stale cache, not the repo** — an older snapshot
   resolves to a history backend with no engine, silently. Check provenance against a pristine
   local repo (`local=<tmpdir>` on the plugin), not against `~/.m2`.
-  - **The deployment has stalled again, and `cnf/local` is the workaround.** Nothing has been
-    published since `0.0.2-20260910.130036` (manifest `Git-SHA` `9bab89a8`, 2026-09-08); the
-    `maven-metadata.xml` keeps getting a fresh `lastUpdated` with no new build behind it, so
-    compare the `Git-SHA` in the jar against the commit you are looking for rather than the
-    metadata. That leaves gateway PR #769 (merged 2026-09-17) unreachable — without it a
-    SensorThings Datastream answers with one Observation, the current value, whenever the history
-    provider registers *after* the SensorThings application, which is the normal order here.
-    Since 2026-09-26 `cnf/local` carries a local build of
-    `…northbound.sensorthings.rest.gateway` (`0.0.2.202609240827`) and `cnf/build.bnd` registers
-    the `LocalIndexedRepo` again; `cnf/local/README.md` says when to delete both. **Override that
-    one bundle only** — its manifest is byte-identical to the published build apart from build
-    metadata, while master as a whole carries #765, whose `geo-json` imports
-    `org.jspecify.annotations`, which no index here provides.
+  - **No gateway change is reachable through any repository, and `cnf/local` is the workaround.**
+    `sensinact-snapshots` has been frozen at `0.0.2-20260910.130036` (manifest `Git-SHA`
+    `9bab89a8`, 2026-09-08) since September, and the reason is not a stalled job: the gateway's
+    `ci-build.yml` deploys to the **Sonatype Central snapshot repository** now, so
+    `cnf/ext/sensinact.bnd` points at a repository the project no longer publishes to. The new
+    target is not working either — its `Deploy SNAPSHOT` job fails with
+    `401 Unauthorized` from `central.sonatype.com/repository/maven-snapshots/` on every master run
+    since at least 2026-11-04, and nothing has ever landed there. So a merged gateway PR arrives
+    nowhere, and `maven-metadata.xml` keeps getting a fresh `lastUpdated` with no build behind it:
+    compare the `Git-SHA` in the jar against the commit you want, never the metadata. Repointing
+    `sensinact.bnd` is worth doing only once Sonatype actually has content.
+    `cnf/local` therefore carries three local builds — `…northbound.sensorthings.rest.gateway`
+    (`0.0.2.202609240827`, gateway #769, since 2026-09-26) and the pair
+    `…core.emf-api` + `…core.impl` (`0.0.2.202611300848`, gateway #817, since 2026-11-30) — and
+    `cnf/build.bnd` registers the `LocalIndexedRepo`; `cnf/local/README.md` says when to delete
+    each. **Override the narrowest set that resolves.** #817 moves
+    `org.eclipse.sensinact.core.emf.{model,twin}` from 0.2.0 to 0.3.0, so its two bundles have to
+    travel together, but every other published bundle imports those at `[0.2,1)` and is unaffected.
+    Never take master as a whole: its `geo-json` (#765) imports `org.jspecify.annotations`, which
+    no index here provides.
   - **Never `mvn install` the gateway into `~/.m2`.** It overwrites all 64 `0.0.2-SNAPSHOT` jars
     bnd reads without touching the `.jar.json` sidecars, so the cache serves a build it does not
     describe, local resolves stop matching CI, and with master's jspecify import they stop
