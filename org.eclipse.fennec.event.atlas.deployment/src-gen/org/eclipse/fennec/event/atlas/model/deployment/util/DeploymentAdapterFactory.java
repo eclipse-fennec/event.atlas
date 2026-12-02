@@ -127,6 +127,18 @@ public class DeploymentAdapterFactory extends AdapterFactoryImpl {
 				return createInferenceConfigAdapter();
 			}
 			@Override
+			public Adapter caseDcatPublication(DcatPublication object) {
+				return createDcatPublicationAdapter();
+			}
+			@Override
+			public Adapter caseNorthboundInterface(NorthboundInterface object) {
+				return createNorthboundInterfaceAdapter();
+			}
+			@Override
+			public Adapter casePublishedDataset(PublishedDataset object) {
+				return createPublishedDatasetAdapter();
+			}
+			@Override
 			public Adapter defaultCase(EObject object) {
 				return createEObjectAdapter();
 			}
@@ -311,6 +323,48 @@ public class DeploymentAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	public Adapter createInferenceConfigAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication <em>Dcat Publication</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication
+	 * @generated
+	 */
+	public Adapter createDcatPublicationAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface <em>Northbound Interface</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface
+	 * @generated
+	 */
+	public Adapter createNorthboundInterfaceAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link org.eclipse.fennec.event.atlas.model.deployment.PublishedDataset <em>Published Dataset</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.PublishedDataset
+	 * @generated
+	 */
+	public Adapter createPublishedDatasetAdapter() {
 		return null;
 	}
 

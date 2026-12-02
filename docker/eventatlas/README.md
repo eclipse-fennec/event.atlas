@@ -99,11 +99,9 @@ deployed as a bundle or reachable through the Model Atlas - or the ingest report
 ## Configuration
 
 The runtime wiring is baked into the
-`org.eclipse.fennec.event.atlas.mapping.docker.config` configurator bundle — deliberately
-not a mounted file: the Felix configurator's `configurator.initial` pass runs before the
-runtime's JSON provider is wired and fails with "Invalid JSON", so file-based bootstrap
-config does not work here. The bundle ships four configurator resources
-(`-includeresource: OSGI-INF/configurator/=configs/` picks up everything in `configs/`):
+`org.eclipse.fennec.event.atlas.mapping.docker.config` configurator bundle. The bundle ships
+five configurator resources (`-includeresource: OSGI-INF/configurator/=configs/` picks up
+everything in `configs/`):
 
 | Resource | Contents |
 |---|---|
@@ -111,6 +109,21 @@ config does not work here. The bundle ships four configurator resources
 | `sensinact.json` | the SensiNact side: session manager `ALLOW_ALL`, the named Felix HTTP whiteboard + Jersey whiteboard, northbound REST (anonymous), SensorThings REST (`history.provider`) and the SensorThings MQTT broker ports/keystore |
 | `timescale.json` | the history *storage backend*: where the twin's value updates are written, and under which provider name they are served back. The filters and retention policies around it belong to the [deployment model](#deployment-model) — see [History](#history) |
 | `inference.json` | optional model inference: the sample collector, the inference service, the remote MCP endpoint, the Claude **batch** chat service and the outbound host allow-list the batch path needs — **off unless switched on**, see [Model inference](#model-inference) |
+| `dcat.json` | optional DCAT publication: the address this runtime is reachable under, and the retry interval. The portal itself is **mounted**, see [DCAT publication](#dcat-publication) |
+
+**A mounted configurator file does work, and one is used for the portal client.** The Felix
+configurator reads `-Dconfigurator.initial=file:///…` here (verified 2026-12-01 against the
+exported runtime jar: Felix 7.0.5, configurator 1.0.18, both a small resource and a copy of
+`config.json` with its `/* … */` comments). An earlier note in this file said it failed with
+"Invalid JSON"; it does not.
+
+That pass is applied before the model bundles have registered their EPackages, which used to make
+it unusable for an EObject registry provider: the provider activated too early and skipped every
+XMI it read with `PackageNotFoundException`. Every `FileEObjectProvider` block now carries
+`required.nsuris`, so the provider waits for those EPackages and then loads once — mounted or
+baked in, both measured on 2026-12-01 against the exported jar. Mount what is deployment-specific
+and carries no secret worth baking — the DCAT portal client — and leave the runtime wiring in the
+bundle, where the image carries its own.
 
 Deployment-specific values are `$[env:…]` placeholders resolved at configuration-delivery
 time by `org.apache.felix.configadmin.plugin.interpolation`, so one published image serves
@@ -136,6 +149,9 @@ every environment. Every placeholder has a default — the image starts standalo
 | `SENSORTHINGS_MQTT_WS_PORT` / `_WSS_PORT` | `8885` / `8886` | hosted SensorThings broker, WebSocket / WSS |
 | `SENSORTHINGS_MQTT_KEYSTORE_FILE` / `_TYPE` | empty / `jks` | keystore for the TLS listeners; without a file the TLS ports stay closed |
 | `SENSORTHINGS_MQTT_KEYSTORE_PASSWORD` / `_KEYMANAGER_PASSWORD` | empty | keystore secrets (`.`-prefixed properties, so ConfigAdmin treats them as private) |
+| `EVENTATLAS_PUBLIC_BASE_URL` | empty | the address this runtime is reachable under from a catalogue's readers, e.g. `https://sensors.example.city`. Only read by [DCAT publication](#dcat-publication), and only for an interface that declares no endpoint URL of its own |
+| `EVENTATLAS_DCAT_RETRY_INTERVAL_MS` | `30000` | delay before a failed portal registration is tried again |
+| `EVENTATLAS_DCAT_RECLAIM_DELAY_MS` | `30000` | how long the reclaim pass waits after start for the deployment registry to settle |
 | `EVENTATLAS_INFERENCE_ENABLED` | `false` | whether unknown payloads are **buffered** for inference; see [Model inference](#model-inference) |
 | `INFERENCE_NAMESPACE` | empty | namespace **prefix** drafts publish beneath. Empty is the off position for the run itself |
 | `METAMODEL_MCP_URL` / `_TOKEN` | empty | the metamodel MCP server, dialled **by Anthropic** — must be publicly reachable over HTTPS |
@@ -348,6 +364,72 @@ removed on every pass.
 The full metamodel, the section-to-PID table, every refusal and the migration order are documented
 in [`docs/event-atlas-deployment-model.md`](../../docs/event-atlas-deployment-model.md); two ready
 examples ship in `org.eclipse.fennec.event.atlas.deployment/model/examples/`.
+
+## DCAT publication
+
+The image carries the publication bundles, and publishes nothing until three things line up. All
+three are off by default, so a container started with no new variables behaves exactly as before.
+
+1. **A model that declares it.** An `EventAtlasDeployment` with a `publications` registry, and at
+   least one `interfaces` or `datasets` entry referencing it. See
+   `model/examples/deployment-dcat-publication.xmi` and
+   [the deployment guide](../../docs/event-atlas-deployment-model.md#publishing-to-a-dcat-catalogue).
+   Nothing is published implicitly.
+2. **A portal client**, mounted. It is the address of a DCAT.Atlas portal plus its credentials, so
+   it is deployment configuration and is deliberately not baked into the image — the same split
+   data.atlas makes.
+3. **`EVENTATLAS_PUBLIC_BASE_URL`**, but only when an interface declares no `endpointUrl` of its
+   own and the address has to be derived.
+
+Mounting the client, with `docker/eventatlas/dcat/load/dcatclient.json` as the file to copy:
+
+```yaml
+  eventatlas:
+    environment:
+      JAVA_TOOL_OPTIONS: >-
+        -Dconfigurator.initial=file:///opt/eventatlas/runtime/load/dcatclient.json
+      EVENTATLAS_PUBLIC_BASE_URL: https://sensors.example.city
+    volumes:
+      - ./dcat/load:/opt/eventatlas/runtime/load:ro
+```
+
+```json
+{
+	":configurator:resource-version": 1,
+	":configurator:symbolic-name": "org.eclipse.fennec.event.atlas.dcat.client",
+	":configurator:version": "1.0.0",
+	"org.eclipse.fennec.dcat.atlas.client~portal": {
+		"dcat.portal": "portal",
+		"base.uri": "http://dcatatlas:8080/rest/"
+	}
+}
+```
+
+`dcat.portal` is the name the model's `DcatPublication.portal` refers to. `base.uri` is the address
+**this container** reaches the portal at — inside a compose network, the service name — not the
+address the portal publishes its own identities under.
+
+**A container without the mount has no client at all, and that is the off switch.** A declared
+publication then waits and says so once per retry; it does not fail the deployment, and the rest of
+the model is applied as usual.
+
+**What it writes into the catalogue.** One `dcat:DataService` per published interface, one
+`dcat:Dataset` per published dataset, and one `dcat:Distribution` per serving interface. The target
+catalogue is expected to exist — creating catalogues is out of scope. A SHACL refusal is logged and
+not retried until the model changes; a portal that is down is retried every
+`EVENTATLAS_DCAT_RETRY_INTERVAL_MS`. Stopping the container withdraws nothing: the entries describe
+a runtime that is coming back.
+
+**Entries a previous run left behind.** What the runtime published lives in its memory, so a
+restart cannot by itself tell that the model has dropped something: the entry would stay in the
+catalogue for ever. The portal can answer it instead, because it stamps each entry with the system
+that created it. Set `caller.system` in the mounted client file — that is the only place the
+identity is configured, since the runtime asks the portal (`GET /whoami`) which caller it makes of
+that client. Once per start, `EVENTATLAS_DCAT_RECLAIM_DELAY_MS` after activation, it asks what it
+manages there and deletes what no current deployment declares. Give each publishing runtime its
+own identity: with one value shared, each reclaim deletes the other's entries. Without a
+`caller.system` the writes are anonymous, nothing is stamped and nothing is reclaimed — the log
+says so, naming the header the portal reads.
 
 ## Building locally
 

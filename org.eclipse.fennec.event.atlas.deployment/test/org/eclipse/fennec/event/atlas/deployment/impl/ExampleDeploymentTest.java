@@ -28,9 +28,12 @@ import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
 import org.eclipse.fennec.event.atlas.deployment.ConfigurationRecord;
 import org.eclipse.fennec.event.atlas.deployment.DeploymentPlan;
+import org.eclipse.fennec.event.atlas.model.deployment.DcatPublication;
 import org.eclipse.fennec.event.atlas.model.deployment.DeploymentPackage;
 import org.eclipse.fennec.event.atlas.model.deployment.EventAtlasDeployment;
 import org.eclipse.fennec.event.atlas.model.deployment.HistorizationFilter;
+import org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface;
+import org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterfaceKind;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -74,6 +77,47 @@ class ExampleDeploymentTest {
 		assertThat(plan.records().stream().map(ConfigurationRecord::pid))
 				.containsExactlyInAnyOrder("sensinact.history.filter~temperature-deadband",
 						"sensinact.history.filter~changes-only", "sensinact.history.housekeeping~ninety-days");
+	}
+
+	/**
+	 * The publication example writes nothing. That is the whole point of it: the publication
+	 * sections are read by the omittable DCAT bundle, so dropping this file into a runtime that
+	 * does not carry that bundle changes no configuration at all - it is inert, not broken.
+	 */
+	@Test
+	void theDcatPublicationExampleClaimsNoConfiguration() throws IOException {
+		EventAtlasDeployment deployment = load("deployment-dcat-publication.xmi");
+
+		assertThat(deployment.getDeploymentId()).isEqualTo("eventatlas-dcat-publication");
+		DeploymentPlan plan = DeploymentPlanner.plan(deployment);
+
+		assertThat(plan.problems()).isEmpty();
+		assertThat(plan.records()).isEmpty();
+	}
+
+	/**
+	 * Every publication reference in the example resolves. An unresolved one is an EMF proxy whose
+	 * attributes all read null, which the mapper would report as a publication without a publisher
+	 * - a confusing way to learn that an id was misspelled.
+	 */
+	@Test
+	void theDcatPublicationExampleWiresItsReferences() throws IOException {
+		EventAtlasDeployment deployment = load("deployment-dcat-publication.xmi");
+
+		assertThat(deployment.getPublications()).singleElement()
+				.satisfies(publication -> assertThat(publication.getId()).isEqualTo("open-data"));
+		DcatPublication publication = deployment.getPublications().get(0);
+
+		assertThat(deployment.getInterfaces()).hasSize(2)
+				.allSatisfy(iface -> assertThat(iface.getPublication()).isSameAs(publication));
+		assertThat(deployment.getInterfaces()).extracting(NorthboundInterface::getKind)
+				.containsExactly(NorthboundInterfaceKind.SENSORTHINGS_REST,
+						NorthboundInterfaceKind.SENSORTHINGS_MQTT);
+
+		assertThat(deployment.getDatasets()).singleElement().satisfies(dataset -> {
+			assertThat(dataset.getPublication()).isSameAs(publication);
+			assertThat(dataset.getServedBy()).containsExactlyElementsOf(deployment.getInterfaces());
+		});
 	}
 
 	private static EventAtlasDeployment load(String fileName) throws IOException {

@@ -38,7 +38,7 @@ public class DeploymentEPackageConfigurator implements EPackageConfigurator {
 	 * service property.
 	 * @generated
 	 */
-	public static final String FINGERPRINT = "fp1:48b1c618f863aa041d1127269fd2d6ca779eeaef3c626cda9b9f3d3a65952e02";
+	public static final String FINGERPRINT = "fp1:7dc2e2052b5e0b7f1c5aa492c28ab4b4916700c53d1f9e9bfd75a83c322ed396";
 
 	private DeploymentPackage ePackage;
 

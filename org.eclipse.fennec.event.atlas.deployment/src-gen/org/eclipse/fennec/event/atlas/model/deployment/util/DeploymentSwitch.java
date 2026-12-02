@@ -151,6 +151,24 @@ public class DeploymentSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
+			case DeploymentPackage.DCAT_PUBLICATION: {
+				DcatPublication dcatPublication = (DcatPublication)theEObject;
+				T result = caseDcatPublication(dcatPublication);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case DeploymentPackage.NORTHBOUND_INTERFACE: {
+				NorthboundInterface northboundInterface = (NorthboundInterface)theEObject;
+				T result = caseNorthboundInterface(northboundInterface);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case DeploymentPackage.PUBLISHED_DATASET: {
+				PublishedDataset publishedDataset = (PublishedDataset)theEObject;
+				T result = casePublishedDataset(publishedDataset);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
 			default: return defaultCase(theEObject);
 		}
 	}
@@ -332,6 +350,51 @@ public class DeploymentSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	public T caseInferenceConfig(InferenceConfig object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Dcat Publication</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Dcat Publication</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseDcatPublication(DcatPublication object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Northbound Interface</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Northbound Interface</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseNorthboundInterface(NorthboundInterface object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Published Dataset</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Published Dataset</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T casePublishedDataset(PublishedDataset object) {
 		return null;
 	}
 

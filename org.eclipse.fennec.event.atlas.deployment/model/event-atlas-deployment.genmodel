@@ -25,6 +25,11 @@
       <genEnumLiterals ecoreEnumLiteral="event-atlas-deployment.ecore#//ChangeMode/ON_CHANGE"/>
       <genEnumLiterals ecoreEnumLiteral="event-atlas-deployment.ecore#//ChangeMode/DEADBAND"/>
     </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="event-atlas-deployment.ecore#//NorthboundInterfaceKind">
+      <genEnumLiterals ecoreEnumLiteral="event-atlas-deployment.ecore#//NorthboundInterfaceKind/SENSORTHINGS_REST"/>
+      <genEnumLiterals ecoreEnumLiteral="event-atlas-deployment.ecore#//NorthboundInterfaceKind/SENSORTHINGS_MQTT"/>
+      <genEnumLiterals ecoreEnumLiteral="event-atlas-deployment.ecore#//NorthboundInterfaceKind/NORTHBOUND_REST"/>
+    </genEnums>
     <genDataTypes ecoreDataType="event-atlas-deployment.ecore#//EDuration"/>
     <genClasses ecoreClass="event-atlas-deployment.ecore#//EventAtlasDeployment">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//EventAtlasDeployment/deploymentId"/>
@@ -35,6 +40,9 @@
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference event-atlas-deployment.ecore#//EventAtlasDeployment/channels"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference event-atlas-deployment.ecore#//EventAtlasDeployment/history"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference event-atlas-deployment.ecore#//EventAtlasDeployment/inference"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference event-atlas-deployment.ecore#//EventAtlasDeployment/publications"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference event-atlas-deployment.ecore#//EventAtlasDeployment/interfaces"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference event-atlas-deployment.ecore#//EventAtlasDeployment/datasets"/>
     </genClasses>
     <genClasses ecoreClass="event-atlas-deployment.ecore#//HttpEndpoint">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//HttpEndpoint/port"/>
@@ -115,6 +123,42 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//InferenceConfig/samplingEnabled"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//InferenceConfig/namespace"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//InferenceConfig/maxRunsPerInterval"/>
+    </genClasses>
+    <genClasses ecoreClass="event-atlas-deployment.ecore#//DcatPublication">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//DcatPublication/id"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//DcatPublication/catalog"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//DcatPublication/portal"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//DcatPublication/identifier"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//DcatPublication/title"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//DcatPublication/description"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//DcatPublication/language"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//DcatPublication/keywords"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//DcatPublication/themes"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//DcatPublication/publisherName"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//DcatPublication/publisherUri"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//DcatPublication/rightsHolderName"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//DcatPublication/rightsHolderUri"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//DcatPublication/contactName"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//DcatPublication/contactEmail"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//DcatPublication/contactUrl"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//DcatPublication/licenseUri"/>
+    </genClasses>
+    <genClasses ecoreClass="event-atlas-deployment.ecore#//NorthboundInterface">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//NorthboundInterface/id"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//NorthboundInterface/name"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//NorthboundInterface/description"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//NorthboundInterface/kind"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//NorthboundInterface/endpointUrl"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//NorthboundInterface/endpointDescriptionUrl"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference event-atlas-deployment.ecore#//NorthboundInterface/publication"/>
+    </genClasses>
+    <genClasses ecoreClass="event-atlas-deployment.ecore#//PublishedDataset">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//PublishedDataset/id"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//PublishedDataset/name"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//PublishedDataset/description"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute event-atlas-deployment.ecore#//PublishedDataset/accessPath"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference event-atlas-deployment.ecore#//PublishedDataset/servedBy"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference event-atlas-deployment.ecore#//PublishedDataset/publication"/>
     </genClasses>
   </genPackages>
 </genmodel:GenModel>

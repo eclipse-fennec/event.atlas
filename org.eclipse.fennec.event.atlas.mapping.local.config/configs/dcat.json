@@ -1,0 +1,43 @@
+{
+  /* --- optional DCAT publication, dev runtime --------------------------------------------------
+   *
+   * launch.bndrun carries the publication bundles. Like the image, it publishes nothing until two
+   * things that are NOT in this file are supplied:
+   *
+   *   1. a deployment model with a <publications> section. The directory a FileEObjectProvider
+   *      reads is empty by default - see the deployment block in config.json.
+   *   2. a DCAT.Atlas portal client, which is the address of a portal plus its credentials. It is
+   *      deployment configuration and is therefore mounted, not baked in. For the dev runtime,
+   *      name the file in secrets.bndrun (which launch.bndrun already includes, and which git
+   *      ignores):
+   *
+   *        -runvm.dcat: -Dconfigurator.initial=file:///absolute/path/to/dcatclient.json
+   *
+   *      docker/eventatlas/dcat/load/dcatclient.json is the file to copy. -runvm reaches the
+   *      launcher that `run.launch` starts; it does NOT reach an exported jar, where the same
+   *      value belongs in -runproperties.
+   *
+   * The default below is the local whiteboard: configs/sensinact.json puts it on 8090, because
+   * the Model Atlas owns 8080. It is what a derived endpoint URL is built on, so a SensorThings
+   * REST interface of a deployment whose <http> section is the shipped one is advertised as
+   * http://localhost:8090/event/rest/v1.1 - reachable from this machine, and from nowhere else.
+   * Set EVENTATLAS_PUBLIC_BASE_URL to publish an address a portal's readers can really use. */
+
+  ":configurator:resource-version": 1,
+  ":configurator:symbolic-name": "org.eclipse.fennec.event.atlas.dcat.local",
+  ":configurator:version": "1.0.0",
+
+  /* The identity this runtime's entries carry in the portal is NOT configured here: the handler
+   * asks the portal (GET /whoami) which caller it makes of the client, and that is what its
+   * writes were stamped with. So the one place to set it is caller.system on the client
+   * configuration - and a portal that resolves the client to nobody, or that is too old to serve
+   * /whoami, is reported in the log instead of silently reclaiming nothing.
+   *
+   * reclaim.delay.ms is how long the pass waits for the deployment registry to settle first -
+   * anything later than that is deleted and then published again by its own sync. */
+  "event.atlas.publication.dcat": {
+    "public.base.url": "$[env:EVENTATLAS_PUBLIC_BASE_URL;default=$[prop:EVENTATLAS_PUBLIC_BASE_URL;default=http://localhost:8090]]",
+    "retry.interval.ms": "$[env:EVENTATLAS_DCAT_RETRY_INTERVAL_MS;default=30000]",
+    "reclaim.delay.ms": "$[env:EVENTATLAS_DCAT_RECLAIM_DELAY_MS;default=30000]"
+  }
+}

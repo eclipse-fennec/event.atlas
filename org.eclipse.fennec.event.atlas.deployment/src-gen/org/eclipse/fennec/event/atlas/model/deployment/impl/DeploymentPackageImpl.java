@@ -25,6 +25,7 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
 import org.eclipse.fennec.event.atlas.model.deployment.AtlasBinding;
 import org.eclipse.fennec.event.atlas.model.deployment.ChangeMode;
 import org.eclipse.fennec.event.atlas.model.deployment.ChannelTransport;
+import org.eclipse.fennec.event.atlas.model.deployment.DcatPublication;
 import org.eclipse.fennec.event.atlas.model.deployment.DeploymentFactory;
 import org.eclipse.fennec.event.atlas.model.deployment.DeploymentPackage;
 import org.eclipse.fennec.event.atlas.model.deployment.EventAtlasDeployment;
@@ -37,8 +38,11 @@ import org.eclipse.fennec.event.atlas.model.deployment.InMemoryStorage;
 import org.eclipse.fennec.event.atlas.model.deployment.InferenceConfig;
 import org.eclipse.fennec.event.atlas.model.deployment.IngestChannel;
 import org.eclipse.fennec.event.atlas.model.deployment.MqttBroker;
+import org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface;
+import org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterfaceKind;
 import org.eclipse.fennec.event.atlas.model.deployment.PayloadFormat;
 import org.eclipse.fennec.event.atlas.model.deployment.PrefetchMode;
+import org.eclipse.fennec.event.atlas.model.deployment.PublishedDataset;
 import org.eclipse.fennec.event.atlas.model.deployment.TimescaleStorage;
 
 /**
@@ -137,6 +141,27 @@ public class DeploymentPackageImpl extends EPackageImpl implements DeploymentPac
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
+	private EClass dcatPublicationEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass northboundInterfaceEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass publishedDatasetEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
 	private EEnum prefetchModeEEnum = null;
 
 	/**
@@ -159,6 +184,13 @@ public class DeploymentPackageImpl extends EPackageImpl implements DeploymentPac
 	 * @generated
 	 */
 	private EEnum changeModeEEnum = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum northboundInterfaceKindEEnum = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -315,6 +347,36 @@ public class DeploymentPackageImpl extends EPackageImpl implements DeploymentPac
 	@Override
 	public EReference getEventAtlasDeployment_Inference() {
 		return (EReference)eventAtlasDeploymentEClass.getEStructuralFeatures().get(7);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getEventAtlasDeployment_Publications() {
+		return (EReference)eventAtlasDeploymentEClass.getEStructuralFeatures().get(8);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getEventAtlasDeployment_Interfaces() {
+		return (EReference)eventAtlasDeploymentEClass.getEStructuralFeatures().get(9);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getEventAtlasDeployment_Datasets() {
+		return (EReference)eventAtlasDeploymentEClass.getEStructuralFeatures().get(10);
 	}
 
 	/**
@@ -1013,6 +1075,336 @@ public class DeploymentPackageImpl extends EPackageImpl implements DeploymentPac
 	 * @generated
 	 */
 	@Override
+	public EClass getDcatPublication() {
+		return dcatPublicationEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDcatPublication_Id() {
+		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDcatPublication_Catalog() {
+		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDcatPublication_Portal() {
+		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDcatPublication_Identifier() {
+		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDcatPublication_Title() {
+		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDcatPublication_Description() {
+		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDcatPublication_Language() {
+		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(6);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDcatPublication_Keywords() {
+		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(7);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDcatPublication_Themes() {
+		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(8);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDcatPublication_PublisherName() {
+		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(9);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDcatPublication_PublisherUri() {
+		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(10);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDcatPublication_RightsHolderName() {
+		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(11);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDcatPublication_RightsHolderUri() {
+		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(12);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDcatPublication_ContactName() {
+		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(13);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDcatPublication_ContactEmail() {
+		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(14);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDcatPublication_ContactUrl() {
+		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(15);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDcatPublication_LicenseUri() {
+		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(16);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getNorthboundInterface() {
+		return northboundInterfaceEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNorthboundInterface_Id() {
+		return (EAttribute)northboundInterfaceEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNorthboundInterface_Name() {
+		return (EAttribute)northboundInterfaceEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNorthboundInterface_Description() {
+		return (EAttribute)northboundInterfaceEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNorthboundInterface_Kind() {
+		return (EAttribute)northboundInterfaceEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNorthboundInterface_EndpointUrl() {
+		return (EAttribute)northboundInterfaceEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNorthboundInterface_EndpointDescriptionUrl() {
+		return (EAttribute)northboundInterfaceEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getNorthboundInterface_Publication() {
+		return (EReference)northboundInterfaceEClass.getEStructuralFeatures().get(6);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getPublishedDataset() {
+		return publishedDatasetEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getPublishedDataset_Id() {
+		return (EAttribute)publishedDatasetEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getPublishedDataset_Name() {
+		return (EAttribute)publishedDatasetEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getPublishedDataset_Description() {
+		return (EAttribute)publishedDatasetEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getPublishedDataset_AccessPath() {
+		return (EAttribute)publishedDatasetEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getPublishedDataset_ServedBy() {
+		return (EReference)publishedDatasetEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getPublishedDataset_Publication() {
+		return (EReference)publishedDatasetEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EEnum getPrefetchMode() {
 		return prefetchModeEEnum;
 	}
@@ -1045,6 +1437,16 @@ public class DeploymentPackageImpl extends EPackageImpl implements DeploymentPac
 	@Override
 	public EEnum getChangeMode() {
 		return changeModeEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EEnum getNorthboundInterfaceKind() {
+		return northboundInterfaceKindEEnum;
 	}
 
 	/**
@@ -1095,6 +1497,9 @@ public class DeploymentPackageImpl extends EPackageImpl implements DeploymentPac
 		createEReference(eventAtlasDeploymentEClass, EVENT_ATLAS_DEPLOYMENT__CHANNELS);
 		createEReference(eventAtlasDeploymentEClass, EVENT_ATLAS_DEPLOYMENT__HISTORY);
 		createEReference(eventAtlasDeploymentEClass, EVENT_ATLAS_DEPLOYMENT__INFERENCE);
+		createEReference(eventAtlasDeploymentEClass, EVENT_ATLAS_DEPLOYMENT__PUBLICATIONS);
+		createEReference(eventAtlasDeploymentEClass, EVENT_ATLAS_DEPLOYMENT__INTERFACES);
+		createEReference(eventAtlasDeploymentEClass, EVENT_ATLAS_DEPLOYMENT__DATASETS);
 
 		httpEndpointEClass = createEClass(HTTP_ENDPOINT);
 		createEAttribute(httpEndpointEClass, HTTP_ENDPOINT__PORT);
@@ -1176,11 +1581,48 @@ public class DeploymentPackageImpl extends EPackageImpl implements DeploymentPac
 		createEAttribute(inferenceConfigEClass, INFERENCE_CONFIG__NAMESPACE);
 		createEAttribute(inferenceConfigEClass, INFERENCE_CONFIG__MAX_RUNS_PER_INTERVAL);
 
+		dcatPublicationEClass = createEClass(DCAT_PUBLICATION);
+		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__ID);
+		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__CATALOG);
+		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__PORTAL);
+		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__IDENTIFIER);
+		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__TITLE);
+		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__DESCRIPTION);
+		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__LANGUAGE);
+		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__KEYWORDS);
+		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__THEMES);
+		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__PUBLISHER_NAME);
+		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__PUBLISHER_URI);
+		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__RIGHTS_HOLDER_NAME);
+		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__RIGHTS_HOLDER_URI);
+		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__CONTACT_NAME);
+		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__CONTACT_EMAIL);
+		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__CONTACT_URL);
+		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__LICENSE_URI);
+
+		northboundInterfaceEClass = createEClass(NORTHBOUND_INTERFACE);
+		createEAttribute(northboundInterfaceEClass, NORTHBOUND_INTERFACE__ID);
+		createEAttribute(northboundInterfaceEClass, NORTHBOUND_INTERFACE__NAME);
+		createEAttribute(northboundInterfaceEClass, NORTHBOUND_INTERFACE__DESCRIPTION);
+		createEAttribute(northboundInterfaceEClass, NORTHBOUND_INTERFACE__KIND);
+		createEAttribute(northboundInterfaceEClass, NORTHBOUND_INTERFACE__ENDPOINT_URL);
+		createEAttribute(northboundInterfaceEClass, NORTHBOUND_INTERFACE__ENDPOINT_DESCRIPTION_URL);
+		createEReference(northboundInterfaceEClass, NORTHBOUND_INTERFACE__PUBLICATION);
+
+		publishedDatasetEClass = createEClass(PUBLISHED_DATASET);
+		createEAttribute(publishedDatasetEClass, PUBLISHED_DATASET__ID);
+		createEAttribute(publishedDatasetEClass, PUBLISHED_DATASET__NAME);
+		createEAttribute(publishedDatasetEClass, PUBLISHED_DATASET__DESCRIPTION);
+		createEAttribute(publishedDatasetEClass, PUBLISHED_DATASET__ACCESS_PATH);
+		createEReference(publishedDatasetEClass, PUBLISHED_DATASET__SERVED_BY);
+		createEReference(publishedDatasetEClass, PUBLISHED_DATASET__PUBLICATION);
+
 		// Create enums
 		prefetchModeEEnum = createEEnum(PREFETCH_MODE);
 		channelTransportEEnum = createEEnum(CHANNEL_TRANSPORT);
 		payloadFormatEEnum = createEEnum(PAYLOAD_FORMAT);
 		changeModeEEnum = createEEnum(CHANGE_MODE);
+		northboundInterfaceKindEEnum = createEEnum(NORTHBOUND_INTERFACE_KIND);
 
 		// Create data types
 		eDurationEDataType = createEDataType(EDURATION);
@@ -1227,6 +1669,9 @@ public class DeploymentPackageImpl extends EPackageImpl implements DeploymentPac
 		initEReference(getEventAtlasDeployment_Channels(), this.getIngestChannel(), null, "channels", null, 0, -1, EventAtlasDeployment.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getEventAtlasDeployment_History(), this.getHistoryConfig(), null, "history", null, 0, 1, EventAtlasDeployment.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getEventAtlasDeployment_Inference(), this.getInferenceConfig(), null, "inference", null, 0, 1, EventAtlasDeployment.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getEventAtlasDeployment_Publications(), this.getDcatPublication(), null, "publications", null, 0, -1, EventAtlasDeployment.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getEventAtlasDeployment_Interfaces(), this.getNorthboundInterface(), null, "interfaces", null, 0, -1, EventAtlasDeployment.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getEventAtlasDeployment_Datasets(), this.getPublishedDataset(), null, "datasets", null, 0, -1, EventAtlasDeployment.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(httpEndpointEClass, HttpEndpoint.class, "HttpEndpoint", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getHttpEndpoint_Port(), ecorePackage.getEInt(), "port", "8080", 0, 1, HttpEndpoint.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -1308,6 +1753,42 @@ public class DeploymentPackageImpl extends EPackageImpl implements DeploymentPac
 		initEAttribute(getInferenceConfig_Namespace(), ecorePackage.getEString(), "namespace", null, 0, 1, InferenceConfig.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getInferenceConfig_MaxRunsPerInterval(), ecorePackage.getEInt(), "maxRunsPerInterval", "5", 0, 1, InferenceConfig.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
+		initEClass(dcatPublicationEClass, DcatPublication.class, "DcatPublication", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getDcatPublication_Id(), ecorePackage.getEString(), "id", null, 1, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDcatPublication_Catalog(), ecorePackage.getEString(), "catalog", null, 1, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDcatPublication_Portal(), ecorePackage.getEString(), "portal", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDcatPublication_Identifier(), ecorePackage.getEString(), "identifier", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDcatPublication_Title(), ecorePackage.getEString(), "title", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDcatPublication_Description(), ecorePackage.getEString(), "description", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDcatPublication_Language(), ecorePackage.getEString(), "language", "en", 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDcatPublication_Keywords(), ecorePackage.getEString(), "keywords", null, 0, -1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDcatPublication_Themes(), ecorePackage.getEString(), "themes", null, 0, -1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDcatPublication_PublisherName(), ecorePackage.getEString(), "publisherName", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDcatPublication_PublisherUri(), ecorePackage.getEString(), "publisherUri", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDcatPublication_RightsHolderName(), ecorePackage.getEString(), "rightsHolderName", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDcatPublication_RightsHolderUri(), ecorePackage.getEString(), "rightsHolderUri", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDcatPublication_ContactName(), ecorePackage.getEString(), "contactName", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDcatPublication_ContactEmail(), ecorePackage.getEString(), "contactEmail", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDcatPublication_ContactUrl(), ecorePackage.getEString(), "contactUrl", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDcatPublication_LicenseUri(), ecorePackage.getEString(), "licenseUri", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(northboundInterfaceEClass, NorthboundInterface.class, "NorthboundInterface", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getNorthboundInterface_Id(), ecorePackage.getEString(), "id", null, 1, 1, NorthboundInterface.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNorthboundInterface_Name(), ecorePackage.getEString(), "name", null, 0, 1, NorthboundInterface.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNorthboundInterface_Description(), ecorePackage.getEString(), "description", null, 0, 1, NorthboundInterface.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNorthboundInterface_Kind(), this.getNorthboundInterfaceKind(), "kind", null, 1, 1, NorthboundInterface.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNorthboundInterface_EndpointUrl(), ecorePackage.getEString(), "endpointUrl", null, 0, 1, NorthboundInterface.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNorthboundInterface_EndpointDescriptionUrl(), ecorePackage.getEString(), "endpointDescriptionUrl", null, 0, 1, NorthboundInterface.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getNorthboundInterface_Publication(), this.getDcatPublication(), null, "publication", null, 0, 1, NorthboundInterface.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(publishedDatasetEClass, PublishedDataset.class, "PublishedDataset", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getPublishedDataset_Id(), ecorePackage.getEString(), "id", null, 1, 1, PublishedDataset.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getPublishedDataset_Name(), ecorePackage.getEString(), "name", null, 0, 1, PublishedDataset.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getPublishedDataset_Description(), ecorePackage.getEString(), "description", null, 0, 1, PublishedDataset.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getPublishedDataset_AccessPath(), ecorePackage.getEString(), "accessPath", null, 0, 1, PublishedDataset.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getPublishedDataset_ServedBy(), this.getNorthboundInterface(), null, "servedBy", null, 0, -1, PublishedDataset.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getPublishedDataset_Publication(), this.getDcatPublication(), null, "publication", null, 0, 1, PublishedDataset.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
 		// Initialize enums and add enum literals
 		initEEnum(prefetchModeEEnum, PrefetchMode.class, "PrefetchMode");
 		addEEnumLiteral(prefetchModeEEnum, PrefetchMode.EAGER);
@@ -1325,6 +1806,11 @@ public class DeploymentPackageImpl extends EPackageImpl implements DeploymentPac
 		addEEnumLiteral(changeModeEEnum, ChangeMode.ALL);
 		addEEnumLiteral(changeModeEEnum, ChangeMode.ON_CHANGE);
 		addEEnumLiteral(changeModeEEnum, ChangeMode.DEADBAND);
+
+		initEEnum(northboundInterfaceKindEEnum, NorthboundInterfaceKind.class, "NorthboundInterfaceKind");
+		addEEnumLiteral(northboundInterfaceKindEEnum, NorthboundInterfaceKind.SENSORTHINGS_REST);
+		addEEnumLiteral(northboundInterfaceKindEEnum, NorthboundInterfaceKind.SENSORTHINGS_MQTT);
+		addEEnumLiteral(northboundInterfaceKindEEnum, NorthboundInterfaceKind.NORTHBOUND_REST);
 
 		// Initialize data types
 		initEDataType(eDurationEDataType, String.class, "EDuration", IS_SERIALIZABLE, !IS_GENERATED_INSTANCE_CLASS);
