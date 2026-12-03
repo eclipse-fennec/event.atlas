@@ -30,6 +30,7 @@ import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
 import org.eclipse.emf.ecore.xmi.impl.EcoreResourceFactoryImpl;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
+import org.eclipse.fennec.atlas.configuration.AtlasConfigPackage;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -61,6 +62,22 @@ class DynamicDeploymentPackageTest {
 		assertThat(attribute(deployment, "deploymentId")).isEqualTo("eventatlas-history-tuning");
 	}
 
+	/**
+	 * {@code DcatPublication} is not a class of this metamodel any more: it comes from the shared atlas
+	 * configuration model (fennec.models#36), which the {@code .ecore} references by nsURI. A store
+	 * that loads the deployment schema dynamically therefore has to know that package as well - here
+	 * it is registered in the resource set, in a Model Atlas it is seeded as a schema.
+	 */
+	@Test
+	void thePublicationExampleLoadsItsPublicationsFromTheSharedConfigurationModel() throws IOException {
+		EObject deployment = loadDynamically("deployment-dcat-publication.xmi");
+
+		EObject publication = first(deployment, "publications");
+		assertThat(publication.eClass()).isSameAs(AtlasConfigPackage.eINSTANCE.getDcatPublication());
+		assertThat(attribute(publication, "id")).isEqualTo("open-data");
+		assertThat(attribute(first(deployment, "interfaces"), "publication")).isSameAs(publication);
+	}
+
 	@Test
 	void durationLiteralsSurviveTheDynamicLoad() throws IOException {
 		EObject history = (EObject) attribute(loadDynamically("deployment-docker.xmi"), "history");
@@ -80,6 +97,7 @@ class DynamicDeploymentPackageTest {
 		resourceSet.getResourceFactoryRegistry().getExtensionToFactoryMap().put("xmi",
 				new XMIResourceFactoryImpl());
 		resourceSet.getPackageRegistry().put(EcorePackage.eNS_URI, EcorePackage.eINSTANCE);
+		resourceSet.getPackageRegistry().put(AtlasConfigPackage.eNS_URI, AtlasConfigPackage.eINSTANCE);
 
 		// The dynamic package shadows the generated one for this resource set, so nothing in this
 		// test can accidentally fall back to DeploymentPackage.eINSTANCE.

@@ -61,6 +61,12 @@
   "FileEObjectProvider~mappings": {
     "emf.eobject.provider.name": "mapping-files",
     "locations": ["/opt/eventatlas/runtime/mappings"],
+    /* Gate, not a loader: the provider loads nothing until this EPackage is registered, then
+     * loads once. Without it it walks its locations at activation and never again, so a model
+     * bundle that starts later costs the content for the whole run - every file skipped with
+     * PackageNotFoundException and the registry left at `0 entries`. Needs the file provider's
+     * `required.nsuris`, published in emf.osgi 1.1.0.202612011034. */
+    "required.nsuris": ["https://fennec.eclipse.org/event.atlas/mapping/1.0"],
     "key.feature": "mid"
   },
 
@@ -95,6 +101,12 @@
   "FileEObjectProvider~deployment": {
     "emf.eobject.provider.name": "deployment-files",
     "locations": ["/opt/eventatlas/runtime/deployment"],
+    /* Gate, not a loader: the provider loads nothing until this EPackage is registered, then
+     * loads once. Without it it walks its locations at activation and never again, so a model
+     * bundle that starts later costs the content for the whole run - every file skipped with
+     * PackageNotFoundException and the registry left at `0 entries`. Needs the file provider's
+     * `required.nsuris`, published in emf.osgi 1.1.0.202612011034. */
+    "required.nsuris": ["https://fennec.eclipse.org/event.atlas/deployment/1.0"],
     "key.feature": "deploymentId"
   },
 
@@ -147,6 +159,12 @@
   "FileEObjectProvider~profiles": {
     "emf.eobject.provider.name": "profile-files",
     "locations": ["/opt/eventatlas/runtime/profiles"],
+    /* Gate, not a loader: the provider loads nothing until this EPackage is registered, then
+     * loads once. Without it it walks its locations at activation and never again, so a model
+     * bundle that starts later costs the content for the whole run - every file skipped with
+     * PackageNotFoundException and the registry left at `0 entries`. Needs the file provider's
+     * `required.nsuris`, published in emf.osgi 1.1.0.202612011034. */
+    "required.nsuris": ["https://fennec.eclipse.org/event.atlas/mapping/1.0"],
     "key.feature": "profileId"
   },
 

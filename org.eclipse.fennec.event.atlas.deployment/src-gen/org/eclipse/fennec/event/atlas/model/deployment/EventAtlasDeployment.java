@@ -17,6 +17,8 @@ import org.eclipse.emf.common.util.EList;
 
 import org.eclipse.emf.ecore.EObject;
 
+import org.eclipse.fennec.atlas.configuration.DcatPublication;
+
 import org.osgi.annotation.versioning.ProviderType;
 
 /**
@@ -42,6 +44,9 @@ import org.osgi.annotation.versioning.ProviderType;
  *   <li>{@link org.eclipse.fennec.event.atlas.model.deployment.EventAtlasDeployment#getChannels <em>Channels</em>}</li>
  *   <li>{@link org.eclipse.fennec.event.atlas.model.deployment.EventAtlasDeployment#getHistory <em>History</em>}</li>
  *   <li>{@link org.eclipse.fennec.event.atlas.model.deployment.EventAtlasDeployment#getInference <em>Inference</em>}</li>
+ *   <li>{@link org.eclipse.fennec.event.atlas.model.deployment.EventAtlasDeployment#getPublications <em>Publications</em>}</li>
+ *   <li>{@link org.eclipse.fennec.event.atlas.model.deployment.EventAtlasDeployment#getInterfaces <em>Interfaces</em>}</li>
+ *   <li>{@link org.eclipse.fennec.event.atlas.model.deployment.EventAtlasDeployment#getDatasets <em>Datasets</em>}</li>
  * </ul>
  *
  * @see org.eclipse.fennec.event.atlas.model.deployment.DeploymentPackage#getEventAtlasDeployment()
@@ -229,5 +234,50 @@ public interface EventAtlasDeployment extends EObject {
 	 * @generated
 	 */
 	void setInference(InferenceConfig value);
+
+	/**
+	 * Returns the value of the '<em><b>Publications</b></em>' containment reference list.
+	 * The list contents are of type {@link org.eclipse.fennec.atlas.configuration.DcatPublication}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Registry of reusable DcatPublication declarations (the class of the shared atlas configuration model, https://eclipse.org/fennec/atlas/configuration/1.0.0), referenced from the interfaces and the datasets below. An empty registry publishes nothing.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Publications</em>' containment reference list.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.DeploymentPackage#getEventAtlasDeployment_Publications()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<DcatPublication> getPublications();
+
+	/**
+	 * Returns the value of the '<em><b>Interfaces</b></em>' containment reference list.
+	 * The list contents are of type {@link org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The northbound interfaces this runtime serves. They are declared here only so the catalog can name them - this section writes no ConfigAdmin configuration, and an interface declared here that the runtime does not actually serve is advertised but answers nothing.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Interfaces</em>' containment reference list.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.DeploymentPackage#getEventAtlasDeployment_Interfaces()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<NorthboundInterface> getInterfaces();
+
+	/**
+	 * Returns the value of the '<em><b>Datasets</b></em>' containment reference list.
+	 * The list contents are of type {@link org.eclipse.fennec.event.atlas.model.deployment.PublishedDataset}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The datasets the catalog offers over those interfaces. Until categories exist (AP-UDP-11) a deployment declares ONE dataset for its whole holding, whose access URL is the unfiltered interface root. A per-category dataset before the per-category endpoints exist would advertise a URL that does not filter, which is a wrong catalog entry rather than a coarse one.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Datasets</em>' containment reference list.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.DeploymentPackage#getEventAtlasDeployment_Datasets()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<PublishedDataset> getDatasets();
 
 } // EventAtlasDeployment

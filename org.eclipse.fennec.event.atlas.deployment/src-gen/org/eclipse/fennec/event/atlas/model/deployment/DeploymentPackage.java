@@ -41,7 +41,7 @@ import org.osgi.annotation.versioning.ProviderType;
  * @generated
  */
 @ProviderType
-@EPackage(uri = DeploymentPackage.eNS_URI, fingerprint = "fp1:48b1c618f863aa041d1127269fd2d6ca779eeaef3c626cda9b9f3d3a65952e02", genModel = "/model/event-atlas-deployment.genmodel", genModelSourceLocations = {"model/event-atlas-deployment.genmodel","org.eclipse.fennec.event.atlas.deployment/model/event-atlas-deployment.genmodel"}, ecore = "/model/event-atlas-deployment.ecore", ecoreSourceLocations = "/model/event-atlas-deployment.ecore")
+@EPackage(uri = DeploymentPackage.eNS_URI, fingerprint = "fp1:78bd77aa44db1fa41827133bc2f7ec3c144f667c9faf01144accd2d57cab98ec", genModel = "/model/event-atlas-deployment.genmodel", genModelSourceLocations = {"model/event-atlas-deployment.genmodel","org.eclipse.fennec.event.atlas.deployment/model/event-atlas-deployment.genmodel"}, ecore = "/model/event-atlas-deployment.ecore", ecoreSourceLocations = "/model/event-atlas-deployment.ecore")
 public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	/**
 	 * The package name.
@@ -158,13 +158,40 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	int EVENT_ATLAS_DEPLOYMENT__INFERENCE = 7;
 
 	/**
+	 * The feature id for the '<em><b>Publications</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int EVENT_ATLAS_DEPLOYMENT__PUBLICATIONS = 8;
+
+	/**
+	 * The feature id for the '<em><b>Interfaces</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int EVENT_ATLAS_DEPLOYMENT__INTERFACES = 9;
+
+	/**
+	 * The feature id for the '<em><b>Datasets</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int EVENT_ATLAS_DEPLOYMENT__DATASETS = 10;
+
+	/**
 	 * The number of structural features of the '<em>Event Atlas Deployment</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int EVENT_ATLAS_DEPLOYMENT_FEATURE_COUNT = 8;
+	int EVENT_ATLAS_DEPLOYMENT_FEATURE_COUNT = 11;
 
 	/**
 	 * The number of operations of the '<em>Event Atlas Deployment</em>' class.
@@ -1060,6 +1087,179 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	int INFERENCE_CONFIG_OPERATION_COUNT = 0;
 
 	/**
+	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.deployment.impl.NorthboundInterfaceImpl <em>Northbound Interface</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.NorthboundInterfaceImpl
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getNorthboundInterface()
+	 * @generated
+	 */
+	int NORTHBOUND_INTERFACE = 12;
+
+	/**
+	 * The feature id for the '<em><b>Id</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NORTHBOUND_INTERFACE__ID = 0;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NORTHBOUND_INTERFACE__NAME = 1;
+
+	/**
+	 * The feature id for the '<em><b>Description</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NORTHBOUND_INTERFACE__DESCRIPTION = 2;
+
+	/**
+	 * The feature id for the '<em><b>Kind</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NORTHBOUND_INTERFACE__KIND = 3;
+
+	/**
+	 * The feature id for the '<em><b>Endpoint Url</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NORTHBOUND_INTERFACE__ENDPOINT_URL = 4;
+
+	/**
+	 * The feature id for the '<em><b>Endpoint Description Url</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NORTHBOUND_INTERFACE__ENDPOINT_DESCRIPTION_URL = 5;
+
+	/**
+	 * The feature id for the '<em><b>Publication</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NORTHBOUND_INTERFACE__PUBLICATION = 6;
+
+	/**
+	 * The number of structural features of the '<em>Northbound Interface</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NORTHBOUND_INTERFACE_FEATURE_COUNT = 7;
+
+	/**
+	 * The number of operations of the '<em>Northbound Interface</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NORTHBOUND_INTERFACE_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.deployment.impl.PublishedDatasetImpl <em>Published Dataset</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.PublishedDatasetImpl
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getPublishedDataset()
+	 * @generated
+	 */
+	int PUBLISHED_DATASET = 13;
+
+	/**
+	 * The feature id for the '<em><b>Id</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PUBLISHED_DATASET__ID = 0;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PUBLISHED_DATASET__NAME = 1;
+
+	/**
+	 * The feature id for the '<em><b>Description</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PUBLISHED_DATASET__DESCRIPTION = 2;
+
+	/**
+	 * The feature id for the '<em><b>Access Path</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PUBLISHED_DATASET__ACCESS_PATH = 3;
+
+	/**
+	 * The feature id for the '<em><b>Served By</b></em>' reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PUBLISHED_DATASET__SERVED_BY = 4;
+
+	/**
+	 * The feature id for the '<em><b>Publication</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PUBLISHED_DATASET__PUBLICATION = 5;
+
+	/**
+	 * The number of structural features of the '<em>Published Dataset</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PUBLISHED_DATASET_FEATURE_COUNT = 6;
+
+	/**
+	 * The number of operations of the '<em>Published Dataset</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PUBLISHED_DATASET_OPERATION_COUNT = 0;
+
+	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.deployment.PrefetchMode <em>Prefetch Mode</em>}' enum.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1067,7 +1267,7 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getPrefetchMode()
 	 * @generated
 	 */
-	int PREFETCH_MODE = 12;
+	int PREFETCH_MODE = 14;
 
 	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.deployment.ChannelTransport <em>Channel Transport</em>}' enum.
@@ -1077,7 +1277,7 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getChannelTransport()
 	 * @generated
 	 */
-	int CHANNEL_TRANSPORT = 13;
+	int CHANNEL_TRANSPORT = 15;
 
 	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.deployment.PayloadFormat <em>Payload Format</em>}' enum.
@@ -1087,7 +1287,7 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getPayloadFormat()
 	 * @generated
 	 */
-	int PAYLOAD_FORMAT = 14;
+	int PAYLOAD_FORMAT = 16;
 
 	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.deployment.ChangeMode <em>Change Mode</em>}' enum.
@@ -1097,7 +1297,17 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getChangeMode()
 	 * @generated
 	 */
-	int CHANGE_MODE = 15;
+	int CHANGE_MODE = 17;
+
+	/**
+	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterfaceKind <em>Northbound Interface Kind</em>}' enum.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterfaceKind
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getNorthboundInterfaceKind()
+	 * @generated
+	 */
+	int NORTHBOUND_INTERFACE_KIND = 18;
 
 	/**
 	 * The meta object id for the '<em>EDuration</em>' data type.
@@ -1107,7 +1317,7 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getEDuration()
 	 * @generated
 	 */
-	int EDURATION = 16;
+	int EDURATION = 19;
 
 
 	/**
@@ -1207,6 +1417,39 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 */
 	EReference getEventAtlasDeployment_Inference();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.eclipse.fennec.event.atlas.model.deployment.EventAtlasDeployment#getPublications <em>Publications</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Publications</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.EventAtlasDeployment#getPublications()
+	 * @see #getEventAtlasDeployment()
+	 * @generated
+	 */
+	EReference getEventAtlasDeployment_Publications();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.eclipse.fennec.event.atlas.model.deployment.EventAtlasDeployment#getInterfaces <em>Interfaces</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Interfaces</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.EventAtlasDeployment#getInterfaces()
+	 * @see #getEventAtlasDeployment()
+	 * @generated
+	 */
+	EReference getEventAtlasDeployment_Interfaces();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.eclipse.fennec.event.atlas.model.deployment.EventAtlasDeployment#getDatasets <em>Datasets</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Datasets</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.EventAtlasDeployment#getDatasets()
+	 * @see #getEventAtlasDeployment()
+	 * @generated
+	 */
+	EReference getEventAtlasDeployment_Datasets();
 
 	/**
 	 * Returns the meta object for class '{@link org.eclipse.fennec.event.atlas.model.deployment.HttpEndpoint <em>Http Endpoint</em>}'.
@@ -1957,6 +2200,169 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	EAttribute getInferenceConfig_MaxRunsPerInterval();
 
 	/**
+	 * Returns the meta object for class '{@link org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface <em>Northbound Interface</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Northbound Interface</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface
+	 * @generated
+	 */
+	EClass getNorthboundInterface();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface#getId <em>Id</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Id</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface#getId()
+	 * @see #getNorthboundInterface()
+	 * @generated
+	 */
+	EAttribute getNorthboundInterface_Id();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface#getName <em>Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Name</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface#getName()
+	 * @see #getNorthboundInterface()
+	 * @generated
+	 */
+	EAttribute getNorthboundInterface_Name();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface#getDescription <em>Description</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Description</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface#getDescription()
+	 * @see #getNorthboundInterface()
+	 * @generated
+	 */
+	EAttribute getNorthboundInterface_Description();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface#getKind <em>Kind</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Kind</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface#getKind()
+	 * @see #getNorthboundInterface()
+	 * @generated
+	 */
+	EAttribute getNorthboundInterface_Kind();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface#getEndpointUrl <em>Endpoint Url</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Endpoint Url</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface#getEndpointUrl()
+	 * @see #getNorthboundInterface()
+	 * @generated
+	 */
+	EAttribute getNorthboundInterface_EndpointUrl();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface#getEndpointDescriptionUrl <em>Endpoint Description Url</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Endpoint Description Url</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface#getEndpointDescriptionUrl()
+	 * @see #getNorthboundInterface()
+	 * @generated
+	 */
+	EAttribute getNorthboundInterface_EndpointDescriptionUrl();
+
+	/**
+	 * Returns the meta object for the reference '{@link org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface#getPublication <em>Publication</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference '<em>Publication</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface#getPublication()
+	 * @see #getNorthboundInterface()
+	 * @generated
+	 */
+	EReference getNorthboundInterface_Publication();
+
+	/**
+	 * Returns the meta object for class '{@link org.eclipse.fennec.event.atlas.model.deployment.PublishedDataset <em>Published Dataset</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Published Dataset</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.PublishedDataset
+	 * @generated
+	 */
+	EClass getPublishedDataset();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.PublishedDataset#getId <em>Id</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Id</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.PublishedDataset#getId()
+	 * @see #getPublishedDataset()
+	 * @generated
+	 */
+	EAttribute getPublishedDataset_Id();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.PublishedDataset#getName <em>Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Name</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.PublishedDataset#getName()
+	 * @see #getPublishedDataset()
+	 * @generated
+	 */
+	EAttribute getPublishedDataset_Name();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.PublishedDataset#getDescription <em>Description</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Description</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.PublishedDataset#getDescription()
+	 * @see #getPublishedDataset()
+	 * @generated
+	 */
+	EAttribute getPublishedDataset_Description();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.PublishedDataset#getAccessPath <em>Access Path</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Access Path</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.PublishedDataset#getAccessPath()
+	 * @see #getPublishedDataset()
+	 * @generated
+	 */
+	EAttribute getPublishedDataset_AccessPath();
+
+	/**
+	 * Returns the meta object for the reference list '{@link org.eclipse.fennec.event.atlas.model.deployment.PublishedDataset#getServedBy <em>Served By</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference list '<em>Served By</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.PublishedDataset#getServedBy()
+	 * @see #getPublishedDataset()
+	 * @generated
+	 */
+	EReference getPublishedDataset_ServedBy();
+
+	/**
+	 * Returns the meta object for the reference '{@link org.eclipse.fennec.event.atlas.model.deployment.PublishedDataset#getPublication <em>Publication</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference '<em>Publication</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.PublishedDataset#getPublication()
+	 * @see #getPublishedDataset()
+	 * @generated
+	 */
+	EReference getPublishedDataset_Publication();
+
+	/**
 	 * Returns the meta object for enum '{@link org.eclipse.fennec.event.atlas.model.deployment.PrefetchMode <em>Prefetch Mode</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1995,6 +2401,16 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 */
 	EEnum getChangeMode();
+
+	/**
+	 * Returns the meta object for enum '{@link org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterfaceKind <em>Northbound Interface Kind</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for enum '<em>Northbound Interface Kind</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterfaceKind
+	 * @generated
+	 */
+	EEnum getNorthboundInterfaceKind();
 
 	/**
 	 * Returns the meta object for data type '{@link java.lang.String <em>EDuration</em>}'.
@@ -2108,6 +2524,30 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 		 * @generated
 		 */
 		EReference EVENT_ATLAS_DEPLOYMENT__INFERENCE = eINSTANCE.getEventAtlasDeployment_Inference();
+
+		/**
+		 * The meta object literal for the '<em><b>Publications</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference EVENT_ATLAS_DEPLOYMENT__PUBLICATIONS = eINSTANCE.getEventAtlasDeployment_Publications();
+
+		/**
+		 * The meta object literal for the '<em><b>Interfaces</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference EVENT_ATLAS_DEPLOYMENT__INTERFACES = eINSTANCE.getEventAtlasDeployment_Interfaces();
+
+		/**
+		 * The meta object literal for the '<em><b>Datasets</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference EVENT_ATLAS_DEPLOYMENT__DATASETS = eINSTANCE.getEventAtlasDeployment_Datasets();
 
 		/**
 		 * The meta object literal for the '{@link org.eclipse.fennec.event.atlas.model.deployment.impl.HttpEndpointImpl <em>Http Endpoint</em>}' class.
@@ -2684,6 +3124,130 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 		EAttribute INFERENCE_CONFIG__MAX_RUNS_PER_INTERVAL = eINSTANCE.getInferenceConfig_MaxRunsPerInterval();
 
 		/**
+		 * The meta object literal for the '{@link org.eclipse.fennec.event.atlas.model.deployment.impl.NorthboundInterfaceImpl <em>Northbound Interface</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.NorthboundInterfaceImpl
+		 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getNorthboundInterface()
+		 * @generated
+		 */
+		EClass NORTHBOUND_INTERFACE = eINSTANCE.getNorthboundInterface();
+
+		/**
+		 * The meta object literal for the '<em><b>Id</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute NORTHBOUND_INTERFACE__ID = eINSTANCE.getNorthboundInterface_Id();
+
+		/**
+		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute NORTHBOUND_INTERFACE__NAME = eINSTANCE.getNorthboundInterface_Name();
+
+		/**
+		 * The meta object literal for the '<em><b>Description</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute NORTHBOUND_INTERFACE__DESCRIPTION = eINSTANCE.getNorthboundInterface_Description();
+
+		/**
+		 * The meta object literal for the '<em><b>Kind</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute NORTHBOUND_INTERFACE__KIND = eINSTANCE.getNorthboundInterface_Kind();
+
+		/**
+		 * The meta object literal for the '<em><b>Endpoint Url</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute NORTHBOUND_INTERFACE__ENDPOINT_URL = eINSTANCE.getNorthboundInterface_EndpointUrl();
+
+		/**
+		 * The meta object literal for the '<em><b>Endpoint Description Url</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute NORTHBOUND_INTERFACE__ENDPOINT_DESCRIPTION_URL = eINSTANCE.getNorthboundInterface_EndpointDescriptionUrl();
+
+		/**
+		 * The meta object literal for the '<em><b>Publication</b></em>' reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference NORTHBOUND_INTERFACE__PUBLICATION = eINSTANCE.getNorthboundInterface_Publication();
+
+		/**
+		 * The meta object literal for the '{@link org.eclipse.fennec.event.atlas.model.deployment.impl.PublishedDatasetImpl <em>Published Dataset</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.PublishedDatasetImpl
+		 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getPublishedDataset()
+		 * @generated
+		 */
+		EClass PUBLISHED_DATASET = eINSTANCE.getPublishedDataset();
+
+		/**
+		 * The meta object literal for the '<em><b>Id</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute PUBLISHED_DATASET__ID = eINSTANCE.getPublishedDataset_Id();
+
+		/**
+		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute PUBLISHED_DATASET__NAME = eINSTANCE.getPublishedDataset_Name();
+
+		/**
+		 * The meta object literal for the '<em><b>Description</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute PUBLISHED_DATASET__DESCRIPTION = eINSTANCE.getPublishedDataset_Description();
+
+		/**
+		 * The meta object literal for the '<em><b>Access Path</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute PUBLISHED_DATASET__ACCESS_PATH = eINSTANCE.getPublishedDataset_AccessPath();
+
+		/**
+		 * The meta object literal for the '<em><b>Served By</b></em>' reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference PUBLISHED_DATASET__SERVED_BY = eINSTANCE.getPublishedDataset_ServedBy();
+
+		/**
+		 * The meta object literal for the '<em><b>Publication</b></em>' reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference PUBLISHED_DATASET__PUBLICATION = eINSTANCE.getPublishedDataset_Publication();
+
+		/**
 		 * The meta object literal for the '{@link org.eclipse.fennec.event.atlas.model.deployment.PrefetchMode <em>Prefetch Mode</em>}' enum.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -2722,6 +3286,16 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 		 * @generated
 		 */
 		EEnum CHANGE_MODE = eINSTANCE.getChangeMode();
+
+		/**
+		 * The meta object literal for the '{@link org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterfaceKind <em>Northbound Interface Kind</em>}' enum.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterfaceKind
+		 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getNorthboundInterfaceKind()
+		 * @generated
+		 */
+		EEnum NORTHBOUND_INTERFACE_KIND = eINSTANCE.getNorthboundInterfaceKind();
 
 		/**
 		 * The meta object literal for the '<em>EDuration</em>' data type.

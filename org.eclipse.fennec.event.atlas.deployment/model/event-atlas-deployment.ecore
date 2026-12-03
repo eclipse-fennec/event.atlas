@@ -42,6 +42,14 @@
     <eLiterals name="ON_CHANGE" value="1"/>
     <eLiterals name="DEADBAND" value="2"/>
   </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="NorthboundInterfaceKind">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+      <details key="documentation" value="A northbound interface this runtime serves, as the DCAT catalog names it.&#xA;&#xA;The kind decides how an endpoint URL and a distribution media type are derived when the interface declares none, so an interface of a kind the publication bundle does not know cannot be published. OTLP is not here yet - it arrives with the OpenTelemetry northbound adapter."/>
+    </eAnnotations>
+    <eLiterals name="SENSORTHINGS_REST"/>
+    <eLiterals name="SENSORTHINGS_MQTT" value="1"/>
+    <eLiterals name="NORTHBOUND_REST" value="2"/>
+  </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="EventAtlasDeployment">
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
       <details key="documentation" value="One event.atlas runtime's deployment configuration: the root of a deployment XMI.&#xA;&#xA;Every section is optional and a section that is ABSENT is not written at all, so a deployment can adopt the model one concern at a time - whatever it leaves out keeps coming from the configurator JSON and its $[env:...] placeholders. Exactly one writer owns each ConfigAdmin PID."/>
@@ -91,6 +99,24 @@
         containment="true">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
         <details key="documentation" value="Optional model inference for payloads the runtime has no model for."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="publications" upperBound="-1"
+        eType="ecore:EClass https://eclipse.org/fennec/atlas/configuration/1.0.0#//DcatPublication" containment="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Registry of reusable DcatPublication declarations (the class of the shared atlas configuration model, https://eclipse.org/fennec/atlas/configuration/1.0.0), referenced from the interfaces and the datasets below. An empty registry publishes nothing."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="interfaces" upperBound="-1"
+        eType="#//NorthboundInterface" containment="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The northbound interfaces this runtime serves. They are declared here only so the catalog can name them - this section writes no ConfigAdmin configuration, and an interface declared here that the runtime does not actually serve is advertised but answers nothing."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="datasets" upperBound="-1"
+        eType="#//PublishedDataset" containment="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The datasets the catalog offers over those interfaces. Until categories exist (AP-UDP-11) a deployment declares ONE dataset for its whole holding, whose access URL is the unfiltered interface root. A per-category dataset before the per-category endpoints exist would advertise a URL that does not filter, which is a wrong catalog entry rather than a coarse one."/>
       </eAnnotations>
     </eStructuralFeatures>
   </eClassifiers>
@@ -387,6 +413,86 @@
         defaultValueLiteral="5">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
         <details key="documentation" value="Run cap per interval. It is ONE counter for the whole runtime, not per channel: with a cap of 1 the first sample set to close takes the run and any other channel's is refused and discarded. Raise it to at least the number of distinct unknown families expected per interval."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="NorthboundInterface">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+      <details key="documentation" value="One northbound interface of this runtime, as the catalog names it: it becomes a dcat:DataService.&#xA;&#xA;A DataService needs dct:title, dct:publisher and dcat:endpointURL, and NOT dcat:servesDataset, so an interface with no dataset is already a complete and valid catalog entry.&#xA;&#xA;This element DESCRIBES an interface, it does not configure one. The SensorThings REST and MQTT endpoints are still configured by the sensinact.json of a config bundle. Declaring an interface the runtime does not serve advertises an address that answers nothing."/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="id" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"
+        iD="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Unique identifier of this interface, and the default DCAT identifier of its dcat:DataService."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Short name of the interface, e.g. SensorThings API. The dct:title default."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="description" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="What the interface offers. The dct:description default. A DataService does not need one, but a catalog reader does."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="kind" lowerBound="1" eType="#//NorthboundInterfaceKind">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Which northbound interface this is. It decides how the endpoint URL and the distribution media type are derived."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="endpointUrl" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Explicit dcat:endpointURL. Unset derives one from the public base URL of the publication component and the path of the kind.&#xA;&#xA;Set it when the interface is not reachable under that base - a SensorThings MQTT broker on its own host or port is the usual case. The value must be an absolute IRI: the portal refuses a bare token, a relative path or a value holding a space."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="endpointDescriptionUrl" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Optional dcat:endpointDescription - a machine-readable description of the interface, e.g. an OpenAPI document. Unset states none."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="publication"
+        eType="ecore:EClass https://eclipse.org/fennec/atlas/configuration/1.0.0#//DcatPublication">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Opt-in publication of this interface: references a DcatPublication in the publications registry. Absent means the interface is not published. Nothing is published implicitly."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="PublishedDataset">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+      <details key="documentation" value="A body of data the catalog offers, served by one or more northbound interfaces: it becomes a dcat:Dataset, with one dcat:Distribution per serving interface.&#xA;&#xA;INTERIM until AP-UDP-11 (categories). A deployment declares one dataset for its whole holding and leaves accessPath unset, so every distribution points at the unfiltered interface root - which is what the runtime really serves today. When categories arrive, this becomes one dataset per category and the coarse one is withdrawn by the normal sync, because a dataset a previous sync published and the current plan no longer has is deleted.&#xA;&#xA;A Dataset needs dct:title, dct:description and dct:publisher. Each derived Distribution needs dcat:accessURL and dct:license, so the referenced publication must carry a licenseUri."/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="id" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"
+        iD="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Unique identifier of this dataset, and the default DCAT identifier of its dcat:Dataset."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Short name of the dataset. The dct:title default."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="description" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="What the dataset holds. The dct:description default."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="accessPath" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Optional path appended to each serving interface endpoint URL to build the distribution access URL. Unset means the interface root. With AP-UDP-11 this carries the per-category path or filter."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="servedBy" upperBound="-1"
+        eType="#//NorthboundInterface">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The interfaces that serve this dataset. Each becomes a dcat:servesDataset link and one dcat:Distribution whose dcat:accessService points back at the interface. A dataset served by no interface has no distribution and is a diagnosed configuration error."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="publication"
+        eType="ecore:EClass https://eclipse.org/fennec/atlas/configuration/1.0.0#//DcatPublication">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Opt-in publication of this dataset. Absent means the dataset is not published. A dataset may reference a publication of its own to override the catalog or the metadata of the interface that serves it."/>
       </eAnnotations>
     </eStructuralFeatures>
   </eClassifiers>

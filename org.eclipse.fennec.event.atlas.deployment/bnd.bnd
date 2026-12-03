@@ -27,6 +27,10 @@ src: src-gen,src
 Bundle-Version: 1.0.0.SNAPSHOT
 
 -buildpath: \
+	org.eclipse.fennec.atlas.configuration.model;version=latest,\
 	org.eclipse.fennec.emf.osgi.eobject.registry;version=latest,\
 	org.osgi.service.cm;version=latest,\
 	org.osgi.util.converter;version=latest
+-testpath: \
+	assertj-core,\
+	org.mockito.mockito-core

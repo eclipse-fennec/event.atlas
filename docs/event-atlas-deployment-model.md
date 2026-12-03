@@ -87,6 +87,14 @@ and a `FileEObjectProvider` for it, so there is nothing to wire:
 - **Model Atlas** — because it is registry content, an `AtlasEObjectProvider` can feed it instead,
   which puts deployments under the same versioning and drift handling as mappings.
 
+Each file provider is **gated on the metamodel it reads**: `required.nsuris` holds the load back
+until that EPackage is registered, and the provider then loads once. A provider you declare
+yourself needs the same entry —
+`"required.nsuris": ["https://fennec.eclipse.org/event.atlas/deployment/1.0"]` — because a file
+provider walks its locations only at activation. Without the gate it can read the directory before
+the metamodel bundle has started, skip every file with a `PackageNotFoundException` and publish an
+empty registry, and nothing will retry until the next restart.
+
 The registry replays its content when the configurator binds, so the model may arrive before or
 after the component starts. Registry callbacks run under the registry's lock, so the configurator
 hands the work to a single-threaded executor: ConfigAdmin updates reactivate components and must
@@ -173,8 +181,11 @@ Three things to know before seeding one:
 - **The metamodel must be seeded as a schema, in every stage the object passes through.** The Atlas
   deserializes the stored instance server-side, so it needs `event-atlas-deployment.ecore`
   registered — in `draft` *and* `release` if updates go through a staged transition, because each
-  stage resolves against its own schema view. The seed set is one file: the metamodel references
-  nothing but Ecore. **Re-seed it after any `.ecore` change**, in every stage — the Atlas
+  stage resolves against its own schema view. The seed set is two files: besides Ecore the
+  metamodel references the shared atlas configuration model
+  (`https://eclipse.org/fennec/atlas/configuration/1.0.0`, from `eclipse-fennec/fennec.models`),
+  which is where `DcatPublication` lives. Without that schema the Atlas cannot read a deployment
+  that declares a publication. **Re-seed it after any `.ecore` change**, in every stage — the Atlas
   deserializes against the schema it holds, not the one in your checkout, and the nsURI does not
   move on a datatype change. An Atlas still holding the pre-#61 schema rejects durations exactly
   as before.
@@ -202,6 +213,7 @@ it applied, refused and removed on every pass.
 | `history.filters` | `sensinact.history.filter~<name>` |
 | `history.housekeeping` | `sensinact.history.housekeeping~<name>` |
 | `inference` | `event.atlas.southbound.sampling`, `event.atlas.model.inference` |
+| `publications`, `interfaces`, `datasets` | **nothing** — they are read by the publication handler, not written to ConfigAdmin |
 
 Three of those are worth spelling out.
 
@@ -222,6 +234,150 @@ would join the whiteboard's default application, which the SensorThings applicat
 never be invoked. Declaring a REST channel therefore needs an `<http>` section; without one it is
 refused with a logged problem.
 
+## Publishing to a DCAT catalogue
+
+A runtime can put its own northbound interfaces into an open-data catalogue. The model declares
+what to publish; the omittable `org.eclipse.fennec.event.atlas.publication.dcat` bundle does the
+publishing, through a DCAT.Atlas portal client.
+
+**Nothing is published implicitly.** An interface or a dataset is published only when it references
+a `DcatPublication` in the `publications` registry. A model with none of the three sections behaves
+exactly as before, and a runtime without the bundle ingests exactly as before.
+
+**`DcatPublication` is the class of the shared atlas configuration model**
+(`org.eclipse.fennec.atlas.configuration.model`, nsURI
+`https://eclipse.org/fennec/atlas/configuration/1.0.0`), the same one the Data Atlas references, so
+a publication is declared the same way in both. A deployment XMI does not change for it: the
+`publications` elements are typed by the reference that contains them and name no namespace of
+their own.
+
+**These sections write no ConfigAdmin at all.** They are read by a second listener on the same
+`event-atlas-deployment` registry, which claims no PID — so the one-writer-per-PID rule is
+untouched, and a publication section can be added to a model that already configures a runtime
+without any risk of a collision.
+
+### What the sections become
+
+| model | DCAT |
+|---|---|
+| an `interfaces` entry with a `publication` | one `dcat:DataService` |
+| a `datasets` entry with a `publication` | one `dcat:Dataset`, and one `dcat:Distribution` per serving interface |
+| a `publications` entry | the target catalogue and the metadata of both: publisher, licence, keywords, themes, contact |
+
+An interface needs no dataset. A data service with a title, a publisher and an endpoint URL is
+already a complete catalogue entry, so publishing the API alone is a valid first step.
+
+**The sections describe interfaces, they do not configure them.** SensorThings REST, the
+SensorThings MQTT broker and the northbound REST API are switched on by `configs/sensinact.json`.
+An interface declared here that the runtime does not serve is advertised and answers nothing.
+
+### The two configurations that are not in the model
+
+| what | where | why not in the model |
+|---|---|---|
+| the public base URL of this runtime | `event.atlas.publication.dcat`, in the config bundles (`configs/dcat.json`) | a runtime behind a proxy cannot know the address its readers use |
+| the portal: address, name, credentials | the factory PID `org.eclipse.fennec.dcat.atlas.client`, **mounted** | a deployment model is content; a portal credential is not |
+
+The portal client is mounted rather than baked in, the same way data.atlas does it. The image
+reads it with the Felix configurator's initial pass:
+
+```yaml
+volumes:
+  - ./dcat/load:/opt/eventatlas/runtime/load:ro
+environment:
+  JAVA_TOOL_OPTIONS: >-
+    -Dconfigurator.initial=file:///opt/eventatlas/runtime/load/dcatclient.json
+```
+
+`docker/eventatlas/dcat/load/dcatclient.json` is the file to copy. **A container started without it
+has no client, and that is the off switch**: a declared publication then waits, and says so once per
+retry, instead of publishing to a portal nobody named. The client names its credentials by
+environment variable (`auth.token.env`, `auth.apikey.env`), the same rule the rest of this model
+follows.
+
+`DcatPublication.portal` names a configured client, not an address. A publication that names no
+portal uses the single configured client; with two clients and no name it is refused, because
+choosing which catalogue receives open data is not a decision a runtime may take.
+
+### Endpoint URLs: declared or derived
+
+An interface that declares an `endpointUrl` is published with it. An interface that declares none
+gets one built from the configured public base URL, the mount path of the `http` section, and the
+path of its kind — `v1.1` for `SENSORTHINGS_REST`, `sensinact` for `NORTHBOUND_REST`.
+
+**Deriving therefore needs an `http` section, and an `http` section claims a PID.** In a runtime
+whose `configs/sensinact.json` already owns `org.apache.felix.http~eventHttp`, that section is
+refused with a warning and the derived URL never arrives. Either declare the URLs, as
+`model/examples/deployment-dcat-publication.xmi` does, or migrate the `http` section as a whole.
+Do not half-do it.
+
+### What happens afterwards
+
+| event | result |
+|---|---|
+| the model is updated | the whole deployment is re-planned; entries the new plan no longer has are deleted from the portal |
+| the model leaves the registry | the deployment is withdrawn — datasets first, then data services |
+| the portal refuses (SHACL, model constraint) | logged, and not retried until the model changes: the declaration is wrong |
+| the portal is down, or has no client yet | retried every `retry.interval.ms` |
+| the runtime stops | **nothing is withdrawn** — the entries describe a runtime that is coming back |
+| the runtime restarts with a shrunken model | the reclaim pass deletes what the previous run published and the new model no longer declares — **if the client writes under an identity**, see below |
+
+### Reclaiming a previous run's entries
+
+What the handler published is kept in memory, so a restart starts out believing it published
+nothing: on its own it would reconcile only against the current model, and an entry dropped while
+the runtime was down would stay in the catalogue for ever. The portal can answer that question
+instead, because it stamps every entry with the identity of the system that created it
+(`managedBy`), and from then on only that system may change or delete it.
+
+**One setting switches it on, in one place:** `caller.system` on the mounted
+`org.eclipse.fennec.dcat.atlas.client` configuration — the identity this runtime writes as. The
+handler does not configure it a second time. It asks the portal (`GET /whoami`) which caller the
+portal makes of the client, and that answer, not a setting of ours, is what the writes were
+stamped with: a gateway in front of the portal may overwrite the header the identity travels in,
+and the value it writes is the one that counts.
+
+Two cases leave nothing to reclaim, and the handler names both in the log rather than retrying:
+
+| what the portal answers | what it means | remedy |
+|---|---|---|
+| no identity | `caller.system` is unset, or it travels in a header this portal does not read — so the writes were never stamped | set `caller.system`; `GET /whoami` also reports the header name the portal reads |
+| no `/whoami` | the portal predates the endpoint and cannot say what this runtime published | update the portal |
+
+The pass runs **once per start**, `reclaim.delay.ms` after activation (30 s by default): it asks
+each portal which of its entries carry this runtime's identity and deletes the ones no current
+deployment declares. The delay is a settle time, because the registry delivers deployments one at a time and
+has no "initial load done" signal — a deployment that arrives later looks like an entry no model
+declares and is deleted, then published again by its own sync a moment later. Raise it where
+deployments come from a Model Atlas rather than a mounted file. A pass that cannot reach every
+portal does nothing at all and retries, since a partial view of what this system manages would
+delete the part it could not see.
+
+**One identity per publishing runtime.** Two runtimes sharing a `caller.system` each see the
+other's entries as their own, and each reclaim deletes the other's. Entries written without an identity are
+anonymous: they claim nothing, and no reclaim ever touches them. Where a gateway fronts the portal
+it writes the caller header itself and strips the client's, so there the gateway's value is the one
+that counts.
+
+A sync is all-or-nothing per deployment. Half a deployment would leave dangling `servesDataset`
+links and make the bookkeeping lie.
+
+### When nothing is published
+
+Work down this list; each step is silent on its own.
+
+1. Is the bundle deployed? Without it, `DeploymentConfigurator` warns once that the model declares
+   a publication that nothing can carry out.
+2. Is `event.atlas.publication.dcat` configured? The component requires a configuration, so without
+   one it stays unsatisfied and registers no handler — `scr:list` is where that shows.
+3. Is a `dcat.atlas` client configured? The handler says so, once per retry.
+4. Does the model name the right `portal` and an existing `catalog`? Creating catalogues is out of
+   scope; the catalogue is expected to exist.
+5. Did the model reach the registry at all? The provider logs
+   `Registry event-atlas-deployment: initial load complete (N entries)`. `0 entries` with files in
+   the directory means they were skipped — check for `PackageNotFoundException` and for the
+   provider's `required.nsuris`.
+
 ## Refusals
 
 The configurator collects problems rather than throwing: a section that is wrong does not stop the
@@ -235,6 +391,10 @@ others. Each refusal is logged, and the configuration behind it is not written.
 | a REST channel with no `http` section | there is no whiteboard to mount the ingest application on |
 | `changeMode="DEADBAND"` with no threshold | a deadband of zero is not a deadband |
 | a housekeeping policy with neither `retentionPeriod` nor `keepCount` | it would delete nothing, or everything |
+| a publication with no `publisherName` or no `licenseUri` | the portal's shapes refuse a data service without a publisher and a distribution without a licence |
+| an interface with no `endpointUrl` and no public base URL | a derived address would be a guess, and a wrong address in a catalogue is worse than an absent entry |
+| a `SENSORTHINGS_MQTT` interface with no `endpointUrl` | its protocol, its port and usually its host are not the HTTP ones, so nothing can be derived |
+| a dataset no published interface serves | it would have no distribution |
 
 ## Two details that bite
 

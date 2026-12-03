@@ -1,0 +1,71 @@
+{
+  /* --- optional DCAT publication --------------------------------------------------------------
+   *
+   * The image always CARRIES the publication bundles; what they do is decided by two things that
+   * are NOT in this file:
+   *
+   *   1. the deployment model - an EventAtlasDeployment with no <publications> section declares
+   *      nothing to publish, and the handler then has no work. Nothing is published implicitly.
+   *   2. the DCAT.Atlas portal client - the address of the portal, its name and its credentials.
+   *      It is deployment configuration, so it is mounted rather than baked in, exactly as
+   *      data.atlas does it:
+   *
+   *        volumes:
+   *          - ./dcat/load:/opt/eventatlas/runtime/load:ro
+   *        environment:
+   *          JAVA_TOOL_OPTIONS: >-
+   *            -Dconfigurator.initial=file:///opt/eventatlas/runtime/load/dcatclient.json
+   *
+   *      docker/eventatlas/dcat/load/dcatclient.json is the file to copy. A container started
+   *      without it has no client, so a declared publication waits (and says so) instead of
+   *      publishing to a portal nobody named.
+   *
+   * This file configures only the handler itself, because its one setting cannot be derived: the
+   * address this runtime is reachable under from the catalog's readers. A runtime behind a proxy
+   * cannot know it.
+   */
+
+  ":configurator:resource-version": 1,
+  ":configurator:symbolic-name": "org.eclipse.fennec.event.atlas.dcat",
+  ":configurator:version": "1.0.0",
+
+  /* public.base.url is the HOST, with no mount prefix: the context path and the REST path of the
+   * deployment's <http> section are appended, then the path of the interface kind (v1.1 for
+   * SensorThings REST, sensinact for the northbound REST API). With EVENTATLAS_PUBLIC_BASE_URL
+   * unset, an interface that declares no endpointUrl of its own is refused and named in the log -
+   * which is the right outcome: a derived address would be wrong, and a wrong address in a
+   * catalogue is worse than an absent entry.
+   *
+   * A SensorThings MQTT interface always declares its own endpointUrl: its protocol, its port and
+   * usually its host are not the HTTP ones, so none of it can be derived.
+   *
+   * retry.interval.ms is how long the handler waits before it tries a failed registration again -
+   * a portal that is down, not yet started, or not yet configured. A refusal by the portal (SHACL
+   * or a model constraint) is NOT retried: the declaration is wrong, and retrying it would only
+   * repeat the same error until the model changes.
+   *
+   * The reclaim pass covers one case the handler cannot otherwise cover: an entry the model
+   * dropped while the runtime was DOWN. What was published is remembered in memory, so a restart
+   * starts out believing it published nothing; the pass asks the portal instead and deletes what
+   * this runtime manages and no current deployment declares.
+   *
+   * Which entries those are is the portal's answer, not a setting here: GET /whoami reports the
+   * caller it makes of the mounted client, which is what its writes were stamped with. The one
+   * place the identity is configured is therefore caller.system on that client. A portal that
+   * resolves it to nobody - no caller.system, or a header this deployment does not read - and a
+   * portal too old to serve /whoami are both named in the log; leftovers then stay until someone
+   * removes them by hand.
+   *
+   * reclaim.delay.ms is the settle time before that one pass runs. Anything that has not reached
+   * the deployment registry by then looks like an entry no model declares any more and is deleted
+   * - recoverably, since that deployment's own sync publishes it again a moment later. Raise it
+   * where deployments come from a Model Atlas rather than a mounted file.
+   *
+   * Two runtimes publishing into one portal need two caller.system values: with one shared, each
+   * reclaim deletes the other's entries. */
+  "event.atlas.publication.dcat": {
+    "public.base.url": "$[env:EVENTATLAS_PUBLIC_BASE_URL;default=]",
+    "retry.interval.ms": "$[env:EVENTATLAS_DCAT_RETRY_INTERVAL_MS;default=30000]",
+    "reclaim.delay.ms": "$[env:EVENTATLAS_DCAT_RECLAIM_DELAY_MS;default=30000]"
+  }
+}

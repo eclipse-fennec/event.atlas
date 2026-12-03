@@ -8,3 +8,16 @@ org.eclipse.fennec.ai:org.eclipse.fennec.ai.chat.completion.impl.claude:1.0.0-SN
 # the republished 1.1.0-SNAPSHOT (build 17, 2026-10-16) did not go back there, so an entry in
 # central.mvn resolves out of a developer's ~/.m2 only and leaves the CI compile without it.
 org.geckoprojects.weather:org.gecko.weather.model:1.1.0-SNAPSHOT
+
+# OSGi-fied grpc: the gecko wrap bundles (io.grpc.core merges api/core/stub/protobuf/
+# protobuf-lite/util - io.grpc is a split package upstream; io.grpc.netty is the unshaded
+# transport over the official io.netty bundles). These are what resolves at OSGi runtime.
+#
+# Moved here from central.mvn on 2026-12-01: build 5 was published 2026-09-01 and Central
+# Snapshots purged it at the ~90-day mark, so its maven-metadata.xml now 404s and EVERY bnd
+# resolve in the workspace fails with "No metadata for revision ... io.grpc.netty", whatever
+# the bndrun asks for. The DIM nexus still serves it. Same failure, same fix and the same date
+# trigger as org.gecko.weather.model above: a build that was green in the morning breaks in the
+# afternoon with no commit in between.
+org.geckoprojects.libraries:io.grpc.core:1.82.2-SNAPSHOT
+org.geckoprojects.libraries:io.grpc.netty:1.82.2-SNAPSHOT

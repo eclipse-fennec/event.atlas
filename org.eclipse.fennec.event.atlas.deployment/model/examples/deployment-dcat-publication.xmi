@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Publishing the northbound interfaces of a runtime as open data.
+
+  Like deployment-history-tuning.xmi, this example claims NO configuration a shipped JSON bundle
+  already owns: the publication sections write no ConfigAdmin at all. They are read by the
+  omittable org.eclipse.fennec.event.atlas.publication.dcat bundle, which registers them with a
+  DCAT.Atlas portal and keeps them in step with this file.
+
+  Two things outside this model decide whether anything happens:
+
+    * the portal client - a configuration of the factory PID org.eclipse.fennec.dcat.atlas.client,
+      mounted rather than baked in (docker/eventatlas/dcat/load/dcatclient.json). The `portal`
+      attribute below names the client. Without a client nothing is published, and the handler
+      says so once per retry instead of failing the deployment.
+    * the publication handler itself, which needs the event.atlas.publication.dcat configuration
+      the two config bundles carry (configs/dcat.json).
+
+  THE INTERFACES ARE DESCRIBED HERE, NOT CONFIGURED HERE. SensorThings REST, the SensorThings MQTT
+  broker and the northbound REST API are still switched on by configs/sensinact.json. An interface
+  declared here that the runtime does not serve is advertised to the catalogue and answers nothing.
+
+  Every interface carries its own endpointUrl, which is what keeps this example additive. The
+  alternative is to let the handler derive one from EVENTATLAS_PUBLIC_BASE_URL plus the mount path
+  of an <http> section - but an <http> section claims org.apache.felix.http~<whiteboardName>, a PID
+  configs/sensinact.json already owns, so the guard would refuse it with a warning. Declare the
+  URLs, or migrate the http section as a whole; do not half-do it.
+-->
+<deployment:EventAtlasDeployment xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:deployment="https://fennec.eclipse.org/event.atlas/deployment/1.0"
+    deploymentId="eventatlas-dcat-publication"
+    description="Open-data publication of the northbound interfaces - no ConfigAdmin is written.">
+
+  <!-- One reusable declaration, referenced by every interface and dataset below, so the catalogue,
+       the publisher and the licence are stated once. publisherName and licenseUri are the two the
+       portal's shapes insist on: a DataService needs a publisher, a Distribution needs a licence.
+       `portal` is the name of a configured dcat.atlas client, not an address. -->
+  <publications id="open-data" portal="portal" catalog="city-catalog"
+      publisherName="City of Example" publisherUri="https://example.city/"
+      licenseUri="http://dcat-ap.de/def/licenses/dl-by-de/2.0"
+      rightsHolderName="City of Example"
+      contactName="Open Data Team" contactEmail="opendata@example.city"
+      contactUrl="https://example.city/opendata" language="en">
+    <keywords>sensor</keywords>
+    <keywords>environment</keywords>
+    <keywords>real-time</keywords>
+    <themes>http://publications.europa.eu/resource/authority/data-theme/ENVI</themes>
+  </publications>
+
+  <!-- Each published interface becomes a dcat:DataService. An interface with no dataset is still a
+       complete catalogue entry, so publishing the API alone is a valid first step. -->
+  <interfaces id="sensorthings-rest" name="SensorThings API v1.1"
+      description="OGC SensorThings API over HTTP: things, datastreams, observations."
+      kind="SENSORTHINGS_REST" endpointUrl="https://sensors.example.city/event/rest/v1.1"
+      publication="open-data"/>
+
+  <!-- MQTT must always declare its endpointUrl: the protocol, the port and usually the host are
+       not the HTTP ones, so nothing about it can be derived. -->
+  <interfaces id="sensorthings-mqtt" name="SensorThings MQTT"
+      description="Subscribe to observations as they arrive."
+      kind="SENSORTHINGS_MQTT" endpointUrl="mqtt://sensors.example.city:1883"
+      publication="open-data"/>
+
+  <!-- One dataset for the whole holding, served by both interfaces: one dcat:Dataset with one
+       dcat:Distribution per serving interface, each pointing back at its data service. accessPath
+       is left unset, so each distribution points at the interface root - which is what the runtime
+       really serves. Split this into one dataset per category once per-category endpoints exist;
+       the coarse entry is then withdrawn by the next sync, with no manual step. -->
+  <datasets id="city-sensors" name="City sensor readings"
+      description="Live readings of the city's environmental sensors, as served by the Event Atlas digital twin."
+      servedBy="sensorthings-rest sensorthings-mqtt" publication="open-data"/>
+</deployment:EventAtlasDeployment>

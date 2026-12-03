@@ -79,6 +79,8 @@ public class DeploymentFactoryImpl extends EFactoryImpl implements DeploymentFac
 			case DeploymentPackage.HISTORIZATION_FILTER: return createHistorizationFilter();
 			case DeploymentPackage.HOUSEKEEPING_POLICY: return createHousekeepingPolicy();
 			case DeploymentPackage.INFERENCE_CONFIG: return createInferenceConfig();
+			case DeploymentPackage.NORTHBOUND_INTERFACE: return createNorthboundInterface();
+			case DeploymentPackage.PUBLISHED_DATASET: return createPublishedDataset();
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
 		}
@@ -100,6 +102,8 @@ public class DeploymentFactoryImpl extends EFactoryImpl implements DeploymentFac
 				return createPayloadFormatFromString(eDataType, initialValue);
 			case DeploymentPackage.CHANGE_MODE:
 				return createChangeModeFromString(eDataType, initialValue);
+			case DeploymentPackage.NORTHBOUND_INTERFACE_KIND:
+				return createNorthboundInterfaceKindFromString(eDataType, initialValue);
 			case DeploymentPackage.EDURATION:
 				return createEDurationFromString(eDataType, initialValue);
 			default:
@@ -123,6 +127,8 @@ public class DeploymentFactoryImpl extends EFactoryImpl implements DeploymentFac
 				return convertPayloadFormatToString(eDataType, instanceValue);
 			case DeploymentPackage.CHANGE_MODE:
 				return convertChangeModeToString(eDataType, instanceValue);
+			case DeploymentPackage.NORTHBOUND_INTERFACE_KIND:
+				return convertNorthboundInterfaceKindToString(eDataType, instanceValue);
 			case DeploymentPackage.EDURATION:
 				return convertEDurationToString(eDataType, instanceValue);
 			default:
@@ -256,6 +262,28 @@ public class DeploymentFactoryImpl extends EFactoryImpl implements DeploymentFac
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
+	@Override
+	public NorthboundInterface createNorthboundInterface() {
+		NorthboundInterfaceImpl northboundInterface = new NorthboundInterfaceImpl();
+		return northboundInterface;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public PublishedDataset createPublishedDataset() {
+		PublishedDatasetImpl publishedDataset = new PublishedDatasetImpl();
+		return publishedDataset;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
 	public PrefetchMode createPrefetchModeFromString(EDataType eDataType, String initialValue) {
 		PrefetchMode result = PrefetchMode.get(initialValue);
 		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
@@ -328,6 +356,26 @@ public class DeploymentFactoryImpl extends EFactoryImpl implements DeploymentFac
 	 * @generated
 	 */
 	public String convertChangeModeToString(EDataType eDataType, Object instanceValue) {
+		return instanceValue == null ? null : instanceValue.toString();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public NorthboundInterfaceKind createNorthboundInterfaceKindFromString(EDataType eDataType, String initialValue) {
+		NorthboundInterfaceKind result = NorthboundInterfaceKind.get(initialValue);
+		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
+		return result;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public String convertNorthboundInterfaceKindToString(EDataType eDataType, Object instanceValue) {
 		return instanceValue == null ? null : instanceValue.toString();
 	}
 
