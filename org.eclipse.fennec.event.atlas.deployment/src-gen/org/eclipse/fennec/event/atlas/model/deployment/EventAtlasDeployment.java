@@ -17,6 +17,8 @@ import org.eclipse.emf.common.util.EList;
 
 import org.eclipse.emf.ecore.EObject;
 
+import org.eclipse.fennec.atlas.configuration.DcatPublication;
+
 import org.osgi.annotation.versioning.ProviderType;
 
 /**
@@ -235,11 +237,11 @@ public interface EventAtlasDeployment extends EObject {
 
 	/**
 	 * Returns the value of the '<em><b>Publications</b></em>' containment reference list.
-	 * The list contents are of type {@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication}.
+	 * The list contents are of type {@link org.eclipse.fennec.atlas.configuration.DcatPublication}.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
-	 * Registry of reusable DcatPublication declarations, referenced from the interfaces and the datasets below. An empty registry publishes nothing.
+	 * Registry of reusable DcatPublication declarations (the class of the shared atlas configuration model, https://eclipse.org/fennec/atlas/configuration/1.0.0), referenced from the interfaces and the datasets below. An empty registry publishes nothing.
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Publications</em>' containment reference list.
 	 * @see org.eclipse.fennec.event.atlas.model.deployment.DeploymentPackage#getEventAtlasDeployment_Publications()

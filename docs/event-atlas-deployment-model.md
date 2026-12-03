@@ -181,8 +181,11 @@ Three things to know before seeding one:
 - **The metamodel must be seeded as a schema, in every stage the object passes through.** The Atlas
   deserializes the stored instance server-side, so it needs `event-atlas-deployment.ecore`
   registered — in `draft` *and* `release` if updates go through a staged transition, because each
-  stage resolves against its own schema view. The seed set is one file: the metamodel references
-  nothing but Ecore. **Re-seed it after any `.ecore` change**, in every stage — the Atlas
+  stage resolves against its own schema view. The seed set is two files: besides Ecore the
+  metamodel references the shared atlas configuration model
+  (`https://eclipse.org/fennec/atlas/configuration/1.0.0`, from `eclipse-fennec/fennec.models`),
+  which is where `DcatPublication` lives. Without that schema the Atlas cannot read a deployment
+  that declares a publication. **Re-seed it after any `.ecore` change**, in every stage — the Atlas
   deserializes against the schema it holds, not the one in your checkout, and the nsURI does not
   move on a datatype change. An Atlas still holding the pre-#61 schema rejects durations exactly
   as before.
@@ -240,6 +243,13 @@ publishing, through a DCAT.Atlas portal client.
 **Nothing is published implicitly.** An interface or a dataset is published only when it references
 a `DcatPublication` in the `publications` registry. A model with none of the three sections behaves
 exactly as before, and a runtime without the bundle ingests exactly as before.
+
+**`DcatPublication` is the class of the shared atlas configuration model**
+(`org.eclipse.fennec.atlas.configuration.model`, nsURI
+`https://eclipse.org/fennec/atlas/configuration/1.0.0`), the same one the Data Atlas references, so
+a publication is declared the same way in both. A deployment XMI does not change for it: the
+`publications` elements are typed by the reference that contains them and name no namespace of
+their own.
 
 **These sections write no ConfigAdmin at all.** They are read by a second listener on the same
 `event-atlas-deployment` registry, which claims no PID — so the one-writer-per-PID rule is

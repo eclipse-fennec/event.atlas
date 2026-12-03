@@ -15,6 +15,8 @@ package org.eclipse.fennec.event.atlas.model.deployment;
 
 import org.eclipse.emf.ecore.EObject;
 
+import org.eclipse.fennec.atlas.configuration.DcatPublication;
+
 import org.osgi.annotation.versioning.ProviderType;
 
 /**

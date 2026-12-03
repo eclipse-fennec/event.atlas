@@ -15,7 +15,7 @@ package org.eclipse.fennec.event.atlas.publication.dcat;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import org.eclipse.fennec.event.atlas.model.deployment.DcatPublication;
+import org.eclipse.fennec.atlas.configuration.DcatPublication;
 import org.eclipse.fennec.event.atlas.model.deployment.DeploymentFactory;
 import org.eclipse.fennec.event.atlas.model.deployment.EventAtlasDeployment;
 import org.eclipse.fennec.event.atlas.model.deployment.HttpEndpoint;
@@ -445,7 +445,7 @@ class DcatMapperTest {
 	}
 
 	private static DcatPublication publication(EventAtlasDeployment deployment) {
-		DcatPublication publication = FACTORY.createDcatPublication();
+		DcatPublication publication = org.eclipse.fennec.atlas.configuration.AtlasConfigFactory.eINSTANCE.createDcatPublication();
 		publication.setId("open-data");
 		publication.setCatalog("jena");
 		publication.setPublisherName("Stadt Jena");

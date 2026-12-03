@@ -15,7 +15,7 @@ package org.eclipse.fennec.event.atlas.publication.dcat;
 
 import java.util.List;
 
-import org.eclipse.fennec.event.atlas.model.deployment.DcatPublication;
+import org.eclipse.fennec.atlas.configuration.DcatPublication;
 
 import dcat.DcatResource;
 import foaf.Agent;

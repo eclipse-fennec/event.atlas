@@ -21,7 +21,8 @@ import org.eclipse.emf.ecore.InternalEObject;
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
 import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
 
-import org.eclipse.fennec.event.atlas.model.deployment.DcatPublication;
+import org.eclipse.fennec.atlas.configuration.DcatPublication;
+
 import org.eclipse.fennec.event.atlas.model.deployment.DeploymentPackage;
 import org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface;
 import org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterfaceKind;

@@ -74,12 +74,12 @@ scans the SBOM with Trivy and **fails on fixable HIGH/CRITICAL findings**; `bndV
 version within the policy. A fix is a version bump in `cnf/ext/central.mvn` plus a re-resolve of
 the three runtime bndruns. The SBOM target list is `sbomBndruns` in the root `build.gradle`.
 
-Baseline as of 2026-10-23: `./gradlew clean build` is green — **80 OSGi tests, 0 `@Disabled`**
-— plus **270 plain-JUnit tests** across ten projects. The
+Baseline as of 2026-12-03: `./gradlew build` is green — **80 OSGi tests, 0 `@Disabled`**
+— plus **312 plain-JUnit tests** across eleven projects. The
 mapping project contributes 55 of them (`ProviderModelMapperTest`, `ChangeRuleFilterImplTest`,
 `BindingResolverTest`, `MappingProfileValidationTest`, `GeneratedResourceValidationTest`,
 `DynamicMappingPackageTest`, `AdminResourceGateTest`, `CollectionFilterTest`,
-`FilteredServiceSourceTest`); the deployment project 44 (`DeploymentPlannerTest`,
+`FilteredServiceSourceTest`); the deployment project 52 (`DeploymentPlannerTest`,
 `DeploymentConfiguratorImplTest`, `ExampleDeploymentTest`, `ShippedConfigOverlapTest`,
 `DynamicDeploymentPackageTest`).
 
@@ -335,6 +335,19 @@ A deployment can be described as a model instead of forty environment variables:
   mechanically derived from the `.ecore`, so a new classifier needs its `genClasses`/`genFeatures`
   entry too. As with the mapping metamodel: never hand-edit `src-gen`, and **ask the user** before
   changing the `.ecore`/`.genmodel`.
+- **`DcatPublication` is not a class of the deployment metamodel - it comes from the shared atlas
+  configuration model.** Since 2026-12-03 (fennec.models#36) the `.ecore` references
+  `https://eclipse.org/fennec/atlas/configuration/1.0.0#//DcatPublication` and the genmodel names
+  the shared genmodel in `usedGenPackages`; until then the class was a hand-kept mirror of the
+  data.atlas one. Java code imports `org.eclipse.fennec.atlas.configuration.DcatPublication` and
+  creates one through `AtlasConfigFactory`. The bundle
+  `org.eclipse.fennec.atlas.configuration.model` is in `central.mvn` and, through the deployment
+  bundle's import, in the `launch` and docker `-runbundles`. Existing deployment XMIs are
+  unaffected (`publications` carries no `xsi:type`), but **a Model Atlas now needs two schemas
+  seeded**, the deployment metamodel and the shared one. `DynamicDeploymentPackageTest` loads the
+  DCAT example against the `.ecore` alone with the shared package registered and is the guard.
+  Everything else the two models overlap in (`MqttBroker`, `PayloadFormat`, `codecTypeMapId`,
+  `TimescaleStorage`) is still local here.
 - **The publication sections write nothing, and that is what makes them additive.**
   `publications` / `interfaces` / `datasets` are read by `…event.atlas.publication.dcat`, a second
   listener on the same registry, so adding them to a model that already configures a runtime

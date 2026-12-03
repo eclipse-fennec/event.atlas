@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.eclipse.fennec.event.atlas.model.deployment.DcatPublication;
+import org.eclipse.fennec.atlas.configuration.DcatPublication;
 import org.eclipse.fennec.event.atlas.model.deployment.EventAtlasDeployment;
 import org.eclipse.fennec.event.atlas.model.deployment.HttpEndpoint;
 import org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface;

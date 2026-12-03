@@ -135,15 +135,6 @@ public interface DeploymentFactory extends EFactory {
 	InferenceConfig createInferenceConfig();
 
 	/**
-	 * Returns a new object of class '<em>Dcat Publication</em>'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return a new object of class '<em>Dcat Publication</em>'.
-	 * @generated
-	 */
-	DcatPublication createDcatPublication();
-
-	/**
 	 * Returns a new object of class '<em>Northbound Interface</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

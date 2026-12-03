@@ -127,10 +127,6 @@ public class DeploymentAdapterFactory extends AdapterFactoryImpl {
 				return createInferenceConfigAdapter();
 			}
 			@Override
-			public Adapter caseDcatPublication(DcatPublication object) {
-				return createDcatPublicationAdapter();
-			}
-			@Override
 			public Adapter caseNorthboundInterface(NorthboundInterface object) {
 				return createNorthboundInterfaceAdapter();
 			}
@@ -323,20 +319,6 @@ public class DeploymentAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	public Adapter createInferenceConfigAdapter() {
-		return null;
-	}
-
-	/**
-	 * Creates a new adapter for an object of class '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication <em>Dcat Publication</em>}'.
-	 * <!-- begin-user-doc -->
-	 * This default implementation returns null so that we can easily ignore cases;
-	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
-	 * <!-- end-user-doc -->
-	 * @return the new adapter.
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication
-	 * @generated
-	 */
-	public Adapter createDcatPublicationAdapter() {
 		return null;
 	}
 

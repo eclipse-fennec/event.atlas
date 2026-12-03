@@ -220,7 +220,6 @@
 	org.objectweb.asm.tree;version='[9.9.1,9.9.2)',\
 	org.objectweb.asm.tree.analysis;version='[9.9.1,9.9.2)',\
 	org.objectweb.asm.util;version='[9.9.1,9.9.2)',\
-	org.osgi.service.cm;version='[1.6.1,1.6.2)',\
 	org.osgi.service.component;version='[1.5.1,1.5.2)',\
 	org.osgi.service.jakartars;version='[2.0.0,2.0.1)',\
 	org.osgi.service.typedevent;version='[1.0.0,1.0.1)',\
@@ -238,4 +237,5 @@
 	tools.jackson.module.jackson-module-jakarta-xmlbind-annotations;version='[3.3.0,3.3.1)',\
 	tx-control-provider-jdbc-local;version='[1.0.1,1.0.2)',\
 	tx-control-service-local;version='[1.0.1,1.0.2)',\
-	org.eclipse.fennec.model;version='[0.0.1,0.0.2)'
+	org.eclipse.fennec.model;version='[0.0.1,0.0.2)',\
+	org.eclipse.fennec.atlas.configuration.model;version='[1.0.0,1.0.1)'

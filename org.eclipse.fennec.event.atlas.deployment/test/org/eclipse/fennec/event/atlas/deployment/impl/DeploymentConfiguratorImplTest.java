@@ -35,7 +35,7 @@ import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 
 import org.eclipse.fennec.event.atlas.deployment.PublicationHandler;
-import org.eclipse.fennec.event.atlas.model.deployment.DcatPublication;
+import org.eclipse.fennec.atlas.configuration.DcatPublication;
 import org.eclipse.fennec.event.atlas.model.deployment.DeploymentFactory;
 import org.eclipse.fennec.event.atlas.model.deployment.EventAtlasDeployment;
 import org.eclipse.fennec.event.atlas.model.deployment.HistorizationFilter;
@@ -235,7 +235,7 @@ class DeploymentConfiguratorImplTest {
 	private EventAtlasDeployment deploymentWithPublication() {
 		EventAtlasDeployment deployment = FACTORY.createEventAtlasDeployment();
 		deployment.setDeploymentId("eventatlas");
-		DcatPublication publication = FACTORY.createDcatPublication();
+		DcatPublication publication = org.eclipse.fennec.atlas.configuration.AtlasConfigFactory.eINSTANCE.createDcatPublication();
 		publication.setId("open-data");
 		publication.setCatalog("jena");
 		deployment.getPublications().add(publication);

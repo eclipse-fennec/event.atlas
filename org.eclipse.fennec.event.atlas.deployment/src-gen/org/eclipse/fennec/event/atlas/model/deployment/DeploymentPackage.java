@@ -41,7 +41,7 @@ import org.osgi.annotation.versioning.ProviderType;
  * @generated
  */
 @ProviderType
-@EPackage(uri = DeploymentPackage.eNS_URI, fingerprint = "fp1:7dc2e2052b5e0b7f1c5aa492c28ab4b4916700c53d1f9e9bfd75a83c322ed396", genModel = "/model/event-atlas-deployment.genmodel", genModelSourceLocations = {"model/event-atlas-deployment.genmodel","org.eclipse.fennec.event.atlas.deployment/model/event-atlas-deployment.genmodel"}, ecore = "/model/event-atlas-deployment.ecore", ecoreSourceLocations = "/model/event-atlas-deployment.ecore")
+@EPackage(uri = DeploymentPackage.eNS_URI, fingerprint = "fp1:78bd77aa44db1fa41827133bc2f7ec3c144f667c9faf01144accd2d57cab98ec", genModel = "/model/event-atlas-deployment.genmodel", genModelSourceLocations = {"model/event-atlas-deployment.genmodel","org.eclipse.fennec.event.atlas.deployment/model/event-atlas-deployment.genmodel"}, ecore = "/model/event-atlas-deployment.ecore", ecoreSourceLocations = "/model/event-atlas-deployment.ecore")
 public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	/**
 	 * The package name.
@@ -1087,187 +1087,6 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	int INFERENCE_CONFIG_OPERATION_COUNT = 0;
 
 	/**
-	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.deployment.impl.DcatPublicationImpl <em>Dcat Publication</em>}' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DcatPublicationImpl
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getDcatPublication()
-	 * @generated
-	 */
-	int DCAT_PUBLICATION = 12;
-
-	/**
-	 * The feature id for the '<em><b>Id</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DCAT_PUBLICATION__ID = 0;
-
-	/**
-	 * The feature id for the '<em><b>Catalog</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DCAT_PUBLICATION__CATALOG = 1;
-
-	/**
-	 * The feature id for the '<em><b>Portal</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DCAT_PUBLICATION__PORTAL = 2;
-
-	/**
-	 * The feature id for the '<em><b>Identifier</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DCAT_PUBLICATION__IDENTIFIER = 3;
-
-	/**
-	 * The feature id for the '<em><b>Title</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DCAT_PUBLICATION__TITLE = 4;
-
-	/**
-	 * The feature id for the '<em><b>Description</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DCAT_PUBLICATION__DESCRIPTION = 5;
-
-	/**
-	 * The feature id for the '<em><b>Language</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DCAT_PUBLICATION__LANGUAGE = 6;
-
-	/**
-	 * The feature id for the '<em><b>Keywords</b></em>' attribute list.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DCAT_PUBLICATION__KEYWORDS = 7;
-
-	/**
-	 * The feature id for the '<em><b>Themes</b></em>' attribute list.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DCAT_PUBLICATION__THEMES = 8;
-
-	/**
-	 * The feature id for the '<em><b>Publisher Name</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DCAT_PUBLICATION__PUBLISHER_NAME = 9;
-
-	/**
-	 * The feature id for the '<em><b>Publisher Uri</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DCAT_PUBLICATION__PUBLISHER_URI = 10;
-
-	/**
-	 * The feature id for the '<em><b>Rights Holder Name</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DCAT_PUBLICATION__RIGHTS_HOLDER_NAME = 11;
-
-	/**
-	 * The feature id for the '<em><b>Rights Holder Uri</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DCAT_PUBLICATION__RIGHTS_HOLDER_URI = 12;
-
-	/**
-	 * The feature id for the '<em><b>Contact Name</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DCAT_PUBLICATION__CONTACT_NAME = 13;
-
-	/**
-	 * The feature id for the '<em><b>Contact Email</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DCAT_PUBLICATION__CONTACT_EMAIL = 14;
-
-	/**
-	 * The feature id for the '<em><b>Contact Url</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DCAT_PUBLICATION__CONTACT_URL = 15;
-
-	/**
-	 * The feature id for the '<em><b>License Uri</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DCAT_PUBLICATION__LICENSE_URI = 16;
-
-	/**
-	 * The number of structural features of the '<em>Dcat Publication</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DCAT_PUBLICATION_FEATURE_COUNT = 17;
-
-	/**
-	 * The number of operations of the '<em>Dcat Publication</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DCAT_PUBLICATION_OPERATION_COUNT = 0;
-
-	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.deployment.impl.NorthboundInterfaceImpl <em>Northbound Interface</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1275,7 +1094,7 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getNorthboundInterface()
 	 * @generated
 	 */
-	int NORTHBOUND_INTERFACE = 13;
+	int NORTHBOUND_INTERFACE = 12;
 
 	/**
 	 * The feature id for the '<em><b>Id</b></em>' attribute.
@@ -1366,7 +1185,7 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getPublishedDataset()
 	 * @generated
 	 */
-	int PUBLISHED_DATASET = 14;
+	int PUBLISHED_DATASET = 13;
 
 	/**
 	 * The feature id for the '<em><b>Id</b></em>' attribute.
@@ -1448,7 +1267,7 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getPrefetchMode()
 	 * @generated
 	 */
-	int PREFETCH_MODE = 15;
+	int PREFETCH_MODE = 14;
 
 	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.deployment.ChannelTransport <em>Channel Transport</em>}' enum.
@@ -1458,7 +1277,7 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getChannelTransport()
 	 * @generated
 	 */
-	int CHANNEL_TRANSPORT = 16;
+	int CHANNEL_TRANSPORT = 15;
 
 	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.deployment.PayloadFormat <em>Payload Format</em>}' enum.
@@ -1468,7 +1287,7 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getPayloadFormat()
 	 * @generated
 	 */
-	int PAYLOAD_FORMAT = 17;
+	int PAYLOAD_FORMAT = 16;
 
 	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.deployment.ChangeMode <em>Change Mode</em>}' enum.
@@ -1478,7 +1297,7 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getChangeMode()
 	 * @generated
 	 */
-	int CHANGE_MODE = 18;
+	int CHANGE_MODE = 17;
 
 	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterfaceKind <em>Northbound Interface Kind</em>}' enum.
@@ -1488,7 +1307,7 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getNorthboundInterfaceKind()
 	 * @generated
 	 */
-	int NORTHBOUND_INTERFACE_KIND = 19;
+	int NORTHBOUND_INTERFACE_KIND = 18;
 
 	/**
 	 * The meta object id for the '<em>EDuration</em>' data type.
@@ -1498,7 +1317,7 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getEDuration()
 	 * @generated
 	 */
-	int EDURATION = 20;
+	int EDURATION = 19;
 
 
 	/**
@@ -2379,203 +2198,6 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 */
 	EAttribute getInferenceConfig_MaxRunsPerInterval();
-
-	/**
-	 * Returns the meta object for class '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication <em>Dcat Publication</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Dcat Publication</em>'.
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication
-	 * @generated
-	 */
-	EClass getDcatPublication();
-
-	/**
-	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getId <em>Id</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Id</em>'.
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getId()
-	 * @see #getDcatPublication()
-	 * @generated
-	 */
-	EAttribute getDcatPublication_Id();
-
-	/**
-	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getCatalog <em>Catalog</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Catalog</em>'.
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getCatalog()
-	 * @see #getDcatPublication()
-	 * @generated
-	 */
-	EAttribute getDcatPublication_Catalog();
-
-	/**
-	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getPortal <em>Portal</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Portal</em>'.
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getPortal()
-	 * @see #getDcatPublication()
-	 * @generated
-	 */
-	EAttribute getDcatPublication_Portal();
-
-	/**
-	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getIdentifier <em>Identifier</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Identifier</em>'.
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getIdentifier()
-	 * @see #getDcatPublication()
-	 * @generated
-	 */
-	EAttribute getDcatPublication_Identifier();
-
-	/**
-	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getTitle <em>Title</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Title</em>'.
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getTitle()
-	 * @see #getDcatPublication()
-	 * @generated
-	 */
-	EAttribute getDcatPublication_Title();
-
-	/**
-	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getDescription <em>Description</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Description</em>'.
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getDescription()
-	 * @see #getDcatPublication()
-	 * @generated
-	 */
-	EAttribute getDcatPublication_Description();
-
-	/**
-	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getLanguage <em>Language</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Language</em>'.
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getLanguage()
-	 * @see #getDcatPublication()
-	 * @generated
-	 */
-	EAttribute getDcatPublication_Language();
-
-	/**
-	 * Returns the meta object for the attribute list '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getKeywords <em>Keywords</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute list '<em>Keywords</em>'.
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getKeywords()
-	 * @see #getDcatPublication()
-	 * @generated
-	 */
-	EAttribute getDcatPublication_Keywords();
-
-	/**
-	 * Returns the meta object for the attribute list '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getThemes <em>Themes</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute list '<em>Themes</em>'.
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getThemes()
-	 * @see #getDcatPublication()
-	 * @generated
-	 */
-	EAttribute getDcatPublication_Themes();
-
-	/**
-	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getPublisherName <em>Publisher Name</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Publisher Name</em>'.
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getPublisherName()
-	 * @see #getDcatPublication()
-	 * @generated
-	 */
-	EAttribute getDcatPublication_PublisherName();
-
-	/**
-	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getPublisherUri <em>Publisher Uri</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Publisher Uri</em>'.
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getPublisherUri()
-	 * @see #getDcatPublication()
-	 * @generated
-	 */
-	EAttribute getDcatPublication_PublisherUri();
-
-	/**
-	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getRightsHolderName <em>Rights Holder Name</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Rights Holder Name</em>'.
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getRightsHolderName()
-	 * @see #getDcatPublication()
-	 * @generated
-	 */
-	EAttribute getDcatPublication_RightsHolderName();
-
-	/**
-	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getRightsHolderUri <em>Rights Holder Uri</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Rights Holder Uri</em>'.
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getRightsHolderUri()
-	 * @see #getDcatPublication()
-	 * @generated
-	 */
-	EAttribute getDcatPublication_RightsHolderUri();
-
-	/**
-	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getContactName <em>Contact Name</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Contact Name</em>'.
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getContactName()
-	 * @see #getDcatPublication()
-	 * @generated
-	 */
-	EAttribute getDcatPublication_ContactName();
-
-	/**
-	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getContactEmail <em>Contact Email</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Contact Email</em>'.
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getContactEmail()
-	 * @see #getDcatPublication()
-	 * @generated
-	 */
-	EAttribute getDcatPublication_ContactEmail();
-
-	/**
-	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getContactUrl <em>Contact Url</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Contact Url</em>'.
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getContactUrl()
-	 * @see #getDcatPublication()
-	 * @generated
-	 */
-	EAttribute getDcatPublication_ContactUrl();
-
-	/**
-	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getLicenseUri <em>License Uri</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>License Uri</em>'.
-	 * @see org.eclipse.fennec.event.atlas.model.deployment.DcatPublication#getLicenseUri()
-	 * @see #getDcatPublication()
-	 * @generated
-	 */
-	EAttribute getDcatPublication_LicenseUri();
 
 	/**
 	 * Returns the meta object for class '{@link org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface <em>Northbound Interface</em>}'.
@@ -3500,152 +3122,6 @@ public interface DeploymentPackage extends org.eclipse.emf.ecore.EPackage {
 		 * @generated
 		 */
 		EAttribute INFERENCE_CONFIG__MAX_RUNS_PER_INTERVAL = eINSTANCE.getInferenceConfig_MaxRunsPerInterval();
-
-		/**
-		 * The meta object literal for the '{@link org.eclipse.fennec.event.atlas.model.deployment.impl.DcatPublicationImpl <em>Dcat Publication</em>}' class.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DcatPublicationImpl
-		 * @see org.eclipse.fennec.event.atlas.model.deployment.impl.DeploymentPackageImpl#getDcatPublication()
-		 * @generated
-		 */
-		EClass DCAT_PUBLICATION = eINSTANCE.getDcatPublication();
-
-		/**
-		 * The meta object literal for the '<em><b>Id</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute DCAT_PUBLICATION__ID = eINSTANCE.getDcatPublication_Id();
-
-		/**
-		 * The meta object literal for the '<em><b>Catalog</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute DCAT_PUBLICATION__CATALOG = eINSTANCE.getDcatPublication_Catalog();
-
-		/**
-		 * The meta object literal for the '<em><b>Portal</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute DCAT_PUBLICATION__PORTAL = eINSTANCE.getDcatPublication_Portal();
-
-		/**
-		 * The meta object literal for the '<em><b>Identifier</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute DCAT_PUBLICATION__IDENTIFIER = eINSTANCE.getDcatPublication_Identifier();
-
-		/**
-		 * The meta object literal for the '<em><b>Title</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute DCAT_PUBLICATION__TITLE = eINSTANCE.getDcatPublication_Title();
-
-		/**
-		 * The meta object literal for the '<em><b>Description</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute DCAT_PUBLICATION__DESCRIPTION = eINSTANCE.getDcatPublication_Description();
-
-		/**
-		 * The meta object literal for the '<em><b>Language</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute DCAT_PUBLICATION__LANGUAGE = eINSTANCE.getDcatPublication_Language();
-
-		/**
-		 * The meta object literal for the '<em><b>Keywords</b></em>' attribute list feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute DCAT_PUBLICATION__KEYWORDS = eINSTANCE.getDcatPublication_Keywords();
-
-		/**
-		 * The meta object literal for the '<em><b>Themes</b></em>' attribute list feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute DCAT_PUBLICATION__THEMES = eINSTANCE.getDcatPublication_Themes();
-
-		/**
-		 * The meta object literal for the '<em><b>Publisher Name</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute DCAT_PUBLICATION__PUBLISHER_NAME = eINSTANCE.getDcatPublication_PublisherName();
-
-		/**
-		 * The meta object literal for the '<em><b>Publisher Uri</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute DCAT_PUBLICATION__PUBLISHER_URI = eINSTANCE.getDcatPublication_PublisherUri();
-
-		/**
-		 * The meta object literal for the '<em><b>Rights Holder Name</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute DCAT_PUBLICATION__RIGHTS_HOLDER_NAME = eINSTANCE.getDcatPublication_RightsHolderName();
-
-		/**
-		 * The meta object literal for the '<em><b>Rights Holder Uri</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute DCAT_PUBLICATION__RIGHTS_HOLDER_URI = eINSTANCE.getDcatPublication_RightsHolderUri();
-
-		/**
-		 * The meta object literal for the '<em><b>Contact Name</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute DCAT_PUBLICATION__CONTACT_NAME = eINSTANCE.getDcatPublication_ContactName();
-
-		/**
-		 * The meta object literal for the '<em><b>Contact Email</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute DCAT_PUBLICATION__CONTACT_EMAIL = eINSTANCE.getDcatPublication_ContactEmail();
-
-		/**
-		 * The meta object literal for the '<em><b>Contact Url</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute DCAT_PUBLICATION__CONTACT_URL = eINSTANCE.getDcatPublication_ContactUrl();
-
-		/**
-		 * The meta object literal for the '<em><b>License Uri</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute DCAT_PUBLICATION__LICENSE_URI = eINSTANCE.getDcatPublication_LicenseUri();
 
 		/**
 		 * The meta object literal for the '{@link org.eclipse.fennec.event.atlas.model.deployment.impl.NorthboundInterfaceImpl <em>Northbound Interface</em>}' class.

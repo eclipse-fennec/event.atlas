@@ -79,7 +79,6 @@ public class DeploymentFactoryImpl extends EFactoryImpl implements DeploymentFac
 			case DeploymentPackage.HISTORIZATION_FILTER: return createHistorizationFilter();
 			case DeploymentPackage.HOUSEKEEPING_POLICY: return createHousekeepingPolicy();
 			case DeploymentPackage.INFERENCE_CONFIG: return createInferenceConfig();
-			case DeploymentPackage.DCAT_PUBLICATION: return createDcatPublication();
 			case DeploymentPackage.NORTHBOUND_INTERFACE: return createNorthboundInterface();
 			case DeploymentPackage.PUBLISHED_DATASET: return createPublishedDataset();
 			default:
@@ -256,17 +255,6 @@ public class DeploymentFactoryImpl extends EFactoryImpl implements DeploymentFac
 	public InferenceConfig createInferenceConfig() {
 		InferenceConfigImpl inferenceConfig = new InferenceConfigImpl();
 		return inferenceConfig;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public DcatPublication createDcatPublication() {
-		DcatPublicationImpl dcatPublication = new DcatPublicationImpl();
-		return dcatPublication;
 	}
 
 	/**

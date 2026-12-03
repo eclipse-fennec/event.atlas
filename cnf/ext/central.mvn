@@ -198,6 +198,11 @@ org.eclipse.fennec.codec:org.eclipse.fennec.codec.workspace.library:0.1.0-SNAPSH
 org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.library.workspace:0.1.1-SNAPSHOT
 org.eclipse.fennec.models:org.eclipse.fennec.common.models.library:0.0.1-SNAPSHOT
 
+# The shared atlas configuration model (eclipse-fennec/fennec.models). The deployment metamodel
+# takes DcatPublication from it (fennec.models#36) instead of carrying its own copy, as the
+# Data Atlas configuration model does. Needs build 16 (2026-12-03) or later.
+org.eclipse.fennec.models:org.eclipse.fennec.atlas.configuration.model:1.0.0-SNAPSHOT
+
 # Dropwizard metrics - the sensinact gateway core's metrics support. cnf/ext/sensinact.maven
 # also pins it, but the Eclipse SensiNact repos do not serve third-party artifacts, so it has
 # to be declared here to be fetchable on a clean CI runner.

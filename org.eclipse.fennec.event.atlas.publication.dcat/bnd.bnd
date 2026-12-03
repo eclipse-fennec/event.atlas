@@ -13,6 +13,7 @@ Bundle-Description: Omittable publication handler: reads the publication section
 Bundle-Version: 1.0.0.SNAPSHOT
 
 -buildpath: \
+	org.eclipse.fennec.atlas.configuration.model;version=latest,\
 	org.eclipse.fennec.event.atlas.deployment;version=snapshot,\
 	org.eclipse.fennec.emf.osgi.eobject.registry;version=latest,\
 	org.eclipse.fennec.dcat.atlas.client.api;version=latest,\
