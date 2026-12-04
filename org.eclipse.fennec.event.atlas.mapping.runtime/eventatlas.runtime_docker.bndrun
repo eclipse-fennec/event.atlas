@@ -5,6 +5,7 @@
 # configurator bundle - see docker/eventatlas/README.md for ports, REST bases and the
 # environment variables. (configurator.initial is NOT used: the initial-config pass runs
 # before the JSON provider is wired and fails with "Invalid JSON".)
+
 # The SBOM exporter for `./gradlew sbom`, included only once it has been fetched (see
 # cnf/sbom/plugin.bnd); until then it expands to nothing, and resolve, the build and the
 # export ignore it as well as -sbom.
@@ -47,6 +48,7 @@
 	osgi.identity;filter:='(osgi.identity=org.apache.felix.gogo.command)',\
 	bnd.identity;id='org.apache.felix.configurator',\
 	bnd.identity;id='org.eclipse.fennec.event.atlas.mapping',\
+	bnd.identity;id='org.eclipse.fennec.event.atlas.mapping.ocl',\
 	bnd.identity;id='org.eclipse.fennec.event.atlas.deployment',\
 	bnd.identity;id='org.eclipse.fennec.event.atlas.mapping.docker.config',\
 	bnd.identity;id='org.eclipse.fennec.emf.osgi.eobject.registry',\
@@ -235,6 +237,14 @@
 	tools.jackson.jakarta.rs.jackson-jakarta-rs-base;version='[3.3.0,3.3.1)',\
 	tools.jackson.jakarta.rs.jackson-jakarta-rs-json-provider;version='[3.3.0,3.3.1)',\
 	tools.jackson.module.jackson-module-jakarta-xmlbind-annotations;version='[3.3.0,3.3.1)',\
+	org.eclipse.fennec.event.atlas.mapping.ocl;version=snapshot,\
+	org.eclipse.fennec.m2x.ocl.api;version='[0.1.1,0.1.2)',\
+	org.eclipse.fennec.m2x.ocl.engine;version='[0.1.1,0.1.2)',\
+	org.eclipse.fennec.m2x.ocl.model;version='[0.1.1,0.1.2)',\
+	org.eclipse.fennec.m2x.ocl.parser;version='[0.1.1,0.1.2)',\
+	org.eclipse.fennec.m2x.unit;version='[0.1.1,0.1.2)',\
+	org.osgi.service.cm;version='[1.6.1,1.6.2)',\
+	io.cloudevents.model;version='[1.0.2,1.0.3)',\
 	tx-control-provider-jdbc-local;version='[1.0.1,1.0.2)',\
 	tx-control-service-local;version='[1.0.1,1.0.2)',\
 	org.eclipse.fennec.model;version='[0.0.1,0.0.2)',\

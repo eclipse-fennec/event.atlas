@@ -18,6 +18,7 @@ Gradle graph automatically):
 | Directory | Contents |
 |---|---|
 | `…event.atlas.mapping` | the mapping metamodel (`model/event-atlas-mapping.ecore` → `src-gen`) + the mapping engine + its DS components |
+| `…event.atlas.mapping.ocl` | `OclExpressionEvaluator` — the only bundle here that depends on an expression language: it binds the mapping engine's `ExpressionEvaluator` port to the Fennec m2x OCL engine, so a `FeatureMapping.expression` is read where it is deployed and produces nothing where it is not. Same shape as `…model.inference.chat`. Added 2026-11-04 (#91) |
 | `…event.atlas.deployment` | the **deployment** metamodel (`model/event-atlas-deployment.ecore` → `src-gen`) + `DeploymentConfigurator`, which turns an `EventAtlasDeployment` XMI into ConfigAdmin configurations. Additive: an absent section is not written, and a PID another writer already owns is left alone. See `docs/event-atlas-deployment-model.md` |
 | `…event.atlas.mapping.tests` | OSGi integration tests (Felix via the bnd launcher) + the domain test models |
 | `…event.atlas.mapping.runtime` | **no code** — carries `launch.bndrun` and `eventatlas.runtime_docker.bndrun`, and the `runtime/{mappings,profiles,deployment}` mount-point skeleton |
@@ -74,14 +75,19 @@ scans the SBOM with Trivy and **fails on fixable HIGH/CRITICAL findings**; `bndV
 version within the policy. A fix is a version bump in `cnf/ext/central.mvn` plus a re-resolve of
 the three runtime bndruns. The SBOM target list is `sbomBndruns` in the root `build.gradle`.
 
-Baseline as of 2026-12-03: `./gradlew build` is green — **80 OSGi tests, 0 `@Disabled`**
-— plus **312 plain-JUnit tests** across eleven projects. The
-mapping project contributes 55 of them (`ProviderModelMapperTest`, `ChangeRuleFilterImplTest`,
+Baseline as of 2026-12-04: `./gradlew clean build` is green — **119 OSGi tests, 1 `@Disabled`**
+(`ModelManagerAdminResourceProbeTest`, a destructive probe that adds a dynamic attribute to the
+shared generated `Admin` EClass) — plus **545 plain-JUnit tests** across thirteen projects. The
+mapping project contributes 252 of them (`ProviderModelMapperTest`, `ChangeRuleFilterImplTest`,
 `BindingResolverTest`, `MappingProfileValidationTest`, `GeneratedResourceValidationTest`,
 `DynamicMappingPackageTest`, `AdminResourceGateTest`, `CollectionFilterTest`,
-`FilteredServiceSourceTest`); the deployment project 52 (`DeploymentPlannerTest`,
+`FilteredServiceSourceTest`, the #91 set — `ValueConverterMappingTest`,
+`ValueFunctionMappingTest`, `ConstantResourceValueTest`, `ScaledResourceValueTest`,
+`ExpressionMappingTest` — and the payload-named-service set, `ServiceNameMappingTest` and
+`ForEachServiceTest`, `AdminFeatureMappingTest`, `ResourceMetadataMappingTest`); the deployment project 52 (`DeploymentPlannerTest`,
 `DeploymentConfiguratorImplTest`, `ExampleDeploymentTest`, `ShippedConfigOverlapTest`,
-`DynamicDeploymentPackageTest`).
+`DynamicDeploymentPackageTest`); `…mapping.ocl` 16; `…publication.dcat` 30
+(`DcatMapperTest`, `ExamplePublicationTest`).
 
 - **`build` already runs `testOSGi`** — the tests project's `check` depends on it, so a plain
   `./gradlew build` launches Felix. No need to add `testOSGi` to the command line.
@@ -193,8 +199,15 @@ Two bndruns live in `…mapping.runtime` (`…mapping/launch.bndrun` is an older
   also reports a missing factory as `FORMAT_UNSUPPORTED` (HTTP 501) instead of parsing on.
 - **A JSON channel can declare the type it receives: `codec.rootType` on
   `event.atlas.southbound.ingest`** (since 2026-10-23), entries
-  `<source pattern>=<nsURI>#//EClass` matched against the ingest source (`rest/<channel>`, or
-  the MQTT topic), `*` and `#` wildcards, first match wins. It exists because the codec
+  `<source filter>=<nsURI>#//EClass` matched against the ingest source (`rest/<channel>`, or
+  the MQTT topic), first match wins. **Since 2026-11-17 the filter is a real MQTT topic
+  filter**, read by `SourceFilter` in `…event.atlas.mapping` - the runtime's one answer to
+  "does this source match this pattern", shared with the mapping selector so a filter pasted
+  from a broker configuration means the same in both. `+` is one level, `#` is the remainder
+  and only the last level (`a/#` matches `a` too), and **`*` is an ordinary character now**:
+  it used to mean "any text", it is legal MQTT so it still compiles, and an entry carrying one
+  is therefore warned about at activation instead of silently matching nothing. A filter that
+  does not parse is reported and ignored - one entry, not the channel. It exists because the codec
   resolves a JSON root type from **one** discriminator path per runtime
   (`TypeDiscriminatorRegistry`, `getAnyDiscriminatorPath`), which a family whose payloads carry
   no stable value anywhere cannot answer — a ChirpStack uplink's `deduplicationId` is a fresh
@@ -834,7 +847,7 @@ important thing to know, and the part that changed most recently:
   `sensinact.mapping.changerule.filter`, `enabled=true` by default) is consulted by
   `ValueMapperImpl.mapSingleResource` immediately before `resource.setValue`, and drops a value
   its `ResourceMapping`'s `ChangeRule` rejects. It is *stateful* — last accepted value, its
-  timestamp and a notification counter per `mappingMid/providerId/serviceMid/resourceMid` —
+  timestamp and a notification counter per `mappingMid/providerId/serviceName/resourceMid` —
   because a fresh `ValueMapperImpl` is created per push; comparisons are against the last
   *accepted* value, so a slow drift is not filtered away one step at a time, and the first value
   of a resource is always accepted. Time throttling measures the *payload's* timestamp, not
@@ -850,7 +863,240 @@ important thing to know, and the part that changed most recently:
   strategies, admin/location mapping.
 - `ProviderModelSensinactMapper` — builds the provider model in the twin from a `ProviderMapping`
   (via its inner `Factory`, needs the profile registry).
-- `converters/` — `TypeConverter` + `TypeConverterRegistry` for source→resource value coercion.
+- **`converters/` is the converter whiteboard** (since 2026-11-03, issue #91). `ValueConverter`
+  (`Object convert(Object)`, selected by the `event.atlas.converter.id` service property) is the
+  exported API; `converters/impl` holds `ValueConverterRegistryImpl` plus the two factory
+  components that ship — `event.atlas.converter.linear` (`factor`/`offset`) and
+  `event.atlas.converter.instant` (`pattern`), both `configuration-policy=require`, so a runtime
+  that configures none publishes none. `ValueMapperImpl` applies the converter a `FeatureMapping`
+  names *before* the value is read as the resource's `eType`, so a converter may change the type
+  — which is why a scaled value needs a floating-point `eType`: `convertValue` hands a `Double` to
+  `EcoreUtil.convertToString` for `EInt`, which throws, and the value is **dropped, not rounded**
+  (`ScaledResourceValueTest` pins it). An unknown id passes the value through and logs once; a
+  converter that throws or returns null drops it. The old dead `TypeConverter`/`TypeConverterRegistry`/
+  `DateToInstantConverter` trio was deleted. `InstantConverter` is a plain class, not a component:
+  a `TimestampMapping` uses it directly with the `hint` from the model, so a timestamp needs
+  nothing deployed; the component wraps the same class for a resource value that holds a date.
+- **`ResourceMapping.valueMapping` is the richer value source**, winning over `valueFeature` when
+  both are set: a `ValueMapping` carries the path plus `collectionIndex`/`collectionFilter`, the
+  `converterId`, and a constant `value` that answers when the path yields nothing (the same
+  fallback shape `NameMapping.name` and `TimestampMapping.timestamp` already had). A constant is
+  parsed with `EcoreUtil.createFromString`, not coerced, and is never run through a converter.
+  The expander only emits a `valueMapping` on a generated resource when a
+  `ReferenceResourceBinding.converterId` gives it something to carry, so existing generated output
+  is unchanged.
+- **`functions/` is the function whiteboard** (issue #91). `ValueFunction`
+  (`Object apply(Object)`, selected by the `event.atlas.function.id` service property) is the
+  exported API; `functions/impl` holds `ValueFunctionRegistryImpl`. A function is the *producer*:
+  with no `featurePath` it is handed the whole source EObject, with one it is handed what that
+  path found, and a `converterId` then post-processes the result. It is applied inside
+  `getRawValue(EObject, FeatureMapping)`, so the value, the name and the timestamp paths all get
+  it from one place. **An unknown function id produces nothing** (unlike an unknown converter id,
+  which passes the value through), which leaves the mapping's own fallback — a name literal, a
+  timestamp literal, a `ValueMapping` constant — to answer. The dead package-private
+  `FunctionRegistryImpl` was deleted.
+  - Watch the guard that caused the one bug here: `getNameMapping` and `extractTimestamp` used to
+    call `getRawValue` **only when a feature path was set**, so a function-only mapping never
+    reached it. Both now call it unconditionally and let `getRawValue` decide.
+- **`expression` is OCL, and it is the first producer** (issue #91, 2026-11-04). The precedence
+  inside `getRawValue` is `expression` → `functionId` → `featurePath`, and a `converterId`
+  post-processes whichever won; the mapping's own literal (a `ValueMapping` constant, a
+  `NameMapping` name, a `TimestampMapping` timestamp) answers when the producer yields nothing.
+  A feature path beside an expression is **ignored, not a fallback** — it was replaced.
+  - The engine declares `ExpressionEvaluator` (in `…mapping`, beside `ValueConverterRegistry`
+    and `ValueFunctionRegistry`) and nothing else; `…event.atlas.mapping.ocl` is the only bundle
+    that depends on m2x. Its `Import-Package` is EMF plus `m2x.ocl.api`, and it requires the
+    `OclEngine` **service**, which is why every bndrun carrying it needs
+    `-resolve.effective: active` — `test.bndrun` got that setting for exactly this reason, and
+    without it the engine and parser resolve away silently and the service never appears.
+  - **The engine caches a parse, but only a successful one.** `OclEngineImpl.parse` goes through
+    the `OclExpressionCache`, so no per-payload parsing — a failure throws, though, so
+    `OclExpressionEvaluator` keeps its own set of texts known not to parse.
+  - **That set is keyed by the model *fingerprint*, not the nsURI** — `MetadataService
+    .getPackageMetadata(EPackage)` → `PackageMetadata.getModelFingerprint()`, a canonical digest
+    of the package content (`org.eclipse.fennec.emf.osgi.metadata`, already a runbundle
+    everywhere here; the reference is OPTIONAL/DYNAMIC and falls back to the nsURI). Whether a
+    text parses depends on the *content* of the package, so the fingerprint is the honest key:
+    two copies of one nsURI that differ get their own verdict, identical copies share one, and a
+    re-registered model is parsed again with **no restart**. It costs two map reads per
+    evaluation, not a walk: `MetadataServiceImpl` memoizes the fingerprint per EPackage instance
+    in a `WeakHashMap`. The one trap is that `getPackageMetadata(EPackage)` *builds and
+    publishes* a metadata tree under its write lock for a package it does not know — bounded
+    here, because only a package that already has a mapping ever reaches an expression.
+  - Five bundles come in, not four: `m2x.ocl.{api,engine,model,parser}` **plus `m2x.unit`**.
+    All from `fennecM2X.maven`, nothing added to `central.mvn`; antlr was already there for the
+    SensorThings filter parser.
+  - OCL `Real` is a `Double`, so an expression feeding an `EInt` resource hits the same drop
+    `ScaledResourceValueTest` pins for converters.
+- **A service can be named by the payload, and then one block can make several services**
+  (issue #91 follow-up, 2026-11-04). `ServiceMapping` inherits `name : NameMapping` from
+  `Mapping` and nothing read it; it is read now, but **only when it carries a producer** - an
+  expression, a function or a feature path. A *constant* name stays a label and the `mid` still
+  names the service, because every mapping in the repo fills that slot with a label beside a
+  differing `mid` (`mid="co2"`, `<name name="CO2"/>`) and reading it would have renamed the
+  services of all of them at once, twin ids, history rows and SensorThings ids with them.
+  `ServiceNameMappingTest.constantName_usesTheMid` is the guard.
+  - **One service per collection element follows from the same rule**: a produced name plus a
+    source path that still holds a collection. A set of services needs a name for each, and only
+    a producer can give one, so no flag and no `.ecore` change was needed. `collectionFilter`
+    narrows the set first; a **non-zero** `collectionIndex` still selects one element, while a
+    zero one cannot - EMF generates `eIsSet` as "differs from the default" and the default is 0,
+    so an explicit `collectionIndex="0"` is invisible. That is also why the plain rule
+    "a collection means one service each" was rejected: it would have silently turned
+    `WeatherReportsProviderMapping.xmi`'s `reports[0]` service into one service per report.
+  - **The model grows at push time.** `ValueMapperImpl` holds a `SensinactModelManager` (a new
+    constructor and factory overload; `InstancePusherImpl` passes the one its command already
+    receives) and calls `ProviderModelSensinactMapper.createServiceOn(model, mapping, name)` -
+    the same code registration uses, so a service built from a payload carries the same resource
+    types, units and metadata. A **statically** named service the twin does not carry is still a
+    thrown error; a produced one that cannot be created is skipped with a warning, so the other
+    services of that payload still land.
+  - Proven end to end by `PayloadNamedServiceTest` (OSGi): the provider that registration
+    built gains `r1`/`r2` when the first payload names them, a later payload adds `r3`/`r4` to
+    the same provider, and a constant name still leaves the mid naming one service. Forcing the
+    model never to grow fails three of its four tests.
+  - Profile conformance is unaffected: `MappingProfileRegistryImpl` matches `ProfileService.serviceId`
+    against the **mapping's** `mid`, which stays static, so `required`/`expectedType`/`expectedUnit`
+    keep working. Cardinality is what a profile cannot express.
+  - `ChangeRuleFilter.accept` already received `service.getName()`, so each service of a set
+    always kept its own rule state; the parameter was named `serviceMid` and documented as a mid.
+    It is `serviceName` now, and the mapper passes the name it resolved rather than what the twin
+    echoes back. Guards: `ForEachServiceTest`, `ServiceNameMappingTest`.
+- **The admin slots take a `FeatureMapping` since 2026-11-04** (issue #91 item 7, driven by the
+  UDP exercise). `AdminMapping` gained `friendlyNameMapping`, `latitudeMapping`,
+  `longitudeMapping` and `elevationMapping`, each an optional containment of the concrete
+  `FeatureMapping` - so no `xsi:type` in the XMI - beside the existing bare `*Ref` paths. The
+  `*Mapping` replaces its `*Ref` and the sibling constant answers when the producer yields
+  nothing. `elevationMapping` is also the first time an elevation is read at all: `elevationRef`
+  was never consulted by `mapLocation`. `adminValue` in `ValueMapperImpl` is the one place that
+  decides. Guard: `AdminFeatureMappingTest`.
+  - **The case is a value holding two numbers.** ILSA's position is `geoJson.bbox[0]`/`[1]`,
+    one attribute of datatype `Array1D` (`java.lang.Double[]`), so no feature path and no
+    `collectionIndex` reaches an element - `navigateFeaturePath` tests for a `java.util.List`.
+    The OCL **standard library** cannot either - the array is one scalar to it, `->size()` is 1
+    and `->at`/`->first`/`->flatten` are invalid
+    (`OclExpressionEvaluatorTest.javaArrayDatatype_isNotACollection`). **A contributed
+    `OclOperation` on the datatype can**, and then no converter is needed:
+    `self.bbox.at(1)` answers 11.6 (`ContributedOperationTest`). One condition, and it is not
+    the default: **`ocl.customOperationsEnabled` on PID `DefaultOclEngine`** must be `true`. One
+    property is enough, because the engine propagates it into the default evaluation options.
+    Every published `OclOperationProvider` binds (`cardinality="0..n"`), so contributions from
+    several model bundles compose - **check the version before believing otherwise**: the
+    `0.1.0-SNAPSHOT` engine still in `~/.m2` binds exactly one and ships a no-op placeholder,
+    which is the shape m2x `9e8bfee` replaced on 2026-08-09. The bndruns pin `[0.1.1,0.1.2)`
+    and have the fixed one. A converter remains the route that needs no runtime configuration.
+    TrafiCam needs neither - its location is two plain attributes, which the old `*Ref` paths
+    already read.
+- **A resource's metadata can come from the payload since 2026-11-04** (issue #91 item 6).
+  `MetadataMapping` was an empty EClass; it extends `FeatureMapping` and carries a `key` now,
+  and `ResourceMapping.metadata` holds them. `extraMetadata` keeps the constants, written into
+  the model once at registration; a `metadata` entry is read per push and calls
+  `SensinactResource.setMetadataValue`, so it overwrites a constant of the same key. Two
+  deliberate rules: a producer that yields nothing **leaves the entry alone** rather than
+  unsetting it, and metadata is written **even when the change rule drops the value** - the rule
+  describes the value's history, not its description. A metadata failure is logged and never
+  fails the push. `mapResourceMetadata` runs before the value for exactly that reason, because
+  the change-rule branch returns. Guard: `ResourceMetadataMappingTest`.
+- **Every southbound payload arrives in a CloudEvents envelope since 2026-11-17** (#96, step 2
+  of `xdp`'s `envelope-mapping-selection-plan.md`). `PayloadIngest.ingest` gained a fourth
+  parameter, a `TransportContext` record carrying what only the adapter knows - the event
+  `type` and the extension attributes (`mqtt.broker`/`mqtt.channel`, `rest.channel`) - and wraps
+  every deserialized root in an `io.cloudevents.model.ce.CloudEvent` from `common.models`,
+  filling `source` (the topic, or `rest/<channel>`), `dataschema` (`<nsURI>#//<EClass>`, built
+  from the nsURI because `EcoreUtil.getURI` reports the *document* URI for a model loaded from
+  one), `datacontenttype` (the format it was *read* as, not the hint it arrived with) and
+  `time`. `InstancePusher.pushInstance(CloudEvent)` is the second entry point;
+  `pushInstance(EObject)` delegates to it for a `CloudEvent`, because Java picks an overload
+  statically. **Nothing reads the envelope yet** - an enveloped push still applies the mappings
+  of `data.eClass()` - which is why `CloudEventIngestTest` has to read it through a
+  `ValueFunction` standing in for the selector of #97.
+  - **`type` is a deployment choice, and each adapter defaults its own.** The key is
+    `cloudEvents.type` - the spelling `org.gecko.messaging` uses - but the defaults are
+    `org.eclipse.fennec.event.atlas.{mqtt,rest}.message`, and the ingest's own fallback for a
+    call with no transport context is `…event.atlas.message`. A shared default naming the
+    messaging library was rejected: a posted payload and a published message are not the same
+    occurrence, and a `type` selector should separate them without parsing the source. The key
+    name is borrowed from a CloudEvents-aware messaging layer so a deployment never meets two
+    spellings; **whether this repository ever adopts such a layer is open** - see the transport
+    section of `xdp`'s `envelope-mapping-selection-plan.md`. If one is adopted, its own default
+    would apply and the config bundles would have to set the key explicitly.
+  - **A mapping can select on the envelope since 2026-11-17** (#97). `ProviderMapping.selector`
+    is a containment of `MappingSelector` (`source` + `sourceExcludes`, both multi-valued, plus
+    `type` and `dataschema`); `CompiledSelector` in `…mapping.impl` is the one place that
+    decides, and `InstancePusherImpl.select` filters the candidate list the EClass lookup
+    returned. Four rules, each of which prevents a silent failure:
+    - **Every matching mapping applies; nothing is ranked.** A mapping without a selector keeps
+      serving every message of its EClass, so a general mapping names the sites a specific one
+      replaces with `sourceExcludes` - a topic filter is positive only and cannot say "except".
+      "Most specific wins" was rejected: it breaks the compositional case a `UNIFIED` profile
+      builds on. **This rule is under review** - with two or more selector-less mappings for
+      one EClass, `sourceExcludes` scales with generals x exceptions and the generals may not
+      be editable at all. Four options, with costs, in the *"should an enveloped message reach
+      payload-rooted mappings at all?"* section of `xdp`'s `envelope-mapping-selection-plan.md`;
+      nothing is implemented and the behaviour above stands.
+    - **A selector never matches a push without an envelope**, so `pushInstance(EObject)`
+      applies no mapping that carries one. Not a special case - there is nothing to match. Every
+      mapping shipped here carries no selector, which is why the OSGi tests still push bare
+      EObjects.
+    - **An absent `dataschema` on the envelope is no match, not a wildcard.**
+    - **An empty selector and a malformed filter are refused at registration**, by
+      `ProviderMappingRegistryImpl.refusedSelector`, which also guards the programmatic
+      `registerModelMapping`. An empty one would match every message *and* exclude the mapping
+      from a bare push - one mapping behaving as two.
+    The selector is compiled per push rather than cached: it is a split of one or two short
+    filters against a gateway round trip, and a cache would have to be invalidated with the
+    mapping. `InstancePusherImpl`'s "no mapping registered" line now distinguishes "none
+    registered" from "none selected" - the two need different fixes and read alike otherwise.
+  - **A mapping declares its own root, and `providerClasses` is the slot** (#97, 2026-11-17).
+    A domain EClass roots it at the payload - every mapping that existed before, unchanged.
+    `ce::CloudEvent` roots it at the **envelope**, so the topic is one feature path step
+    (`CloudEvent/source`) and an adapter no longer has to copy a topic segment into a transient
+    model attribute. `pushInstance(CloudEvent)` does **two** lookups -
+    `getProviderMapping(data.eClass())` and `getProviderMapping(CLOUD_EVENT)` - and hands each
+    mapping the root it declared, in one gateway pass (`RootedMapping`). `pushInstance(EObject)`
+    builds no envelope, so an envelope-rooted mapping never fires on a programmatic push: one
+    that builds a provider id out of a topic segment would otherwise write a nonsense name into
+    the twin, silently, and the OSGi tests push bare EObjects.
+    - **An envelope-rooted mapping without a selector is warned about at registration**, naming
+      the mid (`ProviderMappingRegistryImpl.isEnvelopeRooted`), because saying `CloudEvent`
+      claims every message of every model. Warned, not refused - a one-family runtime may want
+      it, and the degradation is noise rather than corruption.
+    - **Reading below `data` needs neither a cast nor a different mechanism**, and the plan
+      was wrong about this (corrected 2026-11-17, with tests). `data` is typed `EObject`, so it
+      declares no payload features - but it *is* a feature of `CloudEvent`, so a feature path
+      crosses it by **naming it as the first step** and navigating on; `navigateFeaturePath`
+      and `expandSources` are dynamic `eGet` loops that never consult a static type, so a
+      `referencedResource` crosses it too and one block still makes one service per element.
+      An expression needs no `oclAsType` either: m2x hands a property it cannot resolve
+      statically to the evaluator, which looks it up on the **runtime** type
+      (`strictPropertyResolution` is off, and `OclExpressionEvaluator` never sets it). The cast
+      still works and is the explicit form, but it costs the package name of a foreign model.
+      What *is* weaker below `data` is registration-time validation.
+    - **The envelope's id attribute is `eventId`, not `id`.** Converting a mapping to an
+      envelope root is therefore not a copy: `self.id…` stops parsing (logged, falls back to the
+      literal), while `type`, `subject`, `time` and `source` parse *silently against the wrong
+      object* - all four are plausible payload attribute names.
+    - A feature path reaches the **whole** topic, never one segment, because `source` is a flat
+      `EString`. A segment needs OCL string operations or a `ValueFunction`; there is no index.
+    - `ProviderModelSensinactMapper.mapProvider` does `requireNonNull(adminMapping)` with no
+      message, so a mapping without an `<admin>` fails registration with a bare NPE. Every
+      mapping here carries one; an envelope-rooted one must too.
+  - **The envelope joins the resource the payload was read from.** `data` is containment, so
+    wrapping takes the root out of `resource.getContents()`; without the envelope in that
+    resource `eResource()` goes null, an `href` in the payload stops resolving and the package
+    registry an envelope-rooted OCL expression needs is gone.
+  - **A project that merely *calls* `pushInstance` needs `io.cloudevents.model` on its
+    `-buildpath`** - javac resolves an overload only when it can see every candidate
+    (`…mapping.test.component` failed to compile on exactly this). The bytecode still names
+    `pushInstance(EObject)`, so bnd computes no package import: only `…mapping` and
+    `…southbound.common` import `io.cloudevents.model.ce` at runtime.
+  - The bundle comes from the **`fennecEMFModels` library index** (`io.cloudevents.model`
+    1.0.2-SNAPSHOT), not from a `central.mvn` pin, and is in all three bndruns' `-runbundles`.
+    That makes it the third `-runbundles` entry reachable only through a library - see the trap
+    under *Workspace & OSGi conventions*; one `central.mvn` line decouples it if that index ever
+    goes missing.
+- **`TimestampStrategy` is still not read by anything.** The user guide says so instead of
+  documenting it as working.
 - All twin interaction happens on the SensiNact **`GatewayThread`** (via
   `AbstractSensinactCommand`); tests follow the same pattern.
 - `MappingConfigurator` is a **generated** DS component in `src-gen`, not hand-written code.
@@ -896,19 +1142,26 @@ EPackages a runtime maps must be registered in that runtime.
   `history-api` exports. **The hazard is now a stale cache, not the repo** — an older snapshot
   resolves to a history backend with no engine, silently. Check provenance against a pristine
   local repo (`local=<tmpdir>` on the plugin), not against `~/.m2`.
-  - **The deployment has stalled again, and `cnf/local` is the workaround.** Nothing has been
-    published since `0.0.2-20260910.130036` (manifest `Git-SHA` `9bab89a8`, 2026-09-08); the
-    `maven-metadata.xml` keeps getting a fresh `lastUpdated` with no new build behind it, so
-    compare the `Git-SHA` in the jar against the commit you are looking for rather than the
-    metadata. That leaves gateway PR #769 (merged 2026-09-17) unreachable — without it a
-    SensorThings Datastream answers with one Observation, the current value, whenever the history
-    provider registers *after* the SensorThings application, which is the normal order here.
-    Since 2026-09-26 `cnf/local` carries a local build of
-    `…northbound.sensorthings.rest.gateway` (`0.0.2.202609240827`) and `cnf/build.bnd` registers
-    the `LocalIndexedRepo` again; `cnf/local/README.md` says when to delete both. **Override that
-    one bundle only** — its manifest is byte-identical to the published build apart from build
-    metadata, while master as a whole carries #765, whose `geo-json` imports
-    `org.jspecify.annotations`, which no index here provides.
+  - **No gateway change is reachable through any repository, and `cnf/local` is the workaround.**
+    `sensinact-snapshots` has been frozen at `0.0.2-20260910.130036` (manifest `Git-SHA`
+    `9bab89a8`, 2026-09-08) since September, and the reason is not a stalled job: the gateway's
+    `ci-build.yml` deploys to the **Sonatype Central snapshot repository** now, so
+    `cnf/ext/sensinact.bnd` points at a repository the project no longer publishes to. The new
+    target is not working either — its `Deploy SNAPSHOT` job fails with
+    `401 Unauthorized` from `central.sonatype.com/repository/maven-snapshots/` on every master run
+    since at least 2026-11-04, and nothing has ever landed there. So a merged gateway PR arrives
+    nowhere, and `maven-metadata.xml` keeps getting a fresh `lastUpdated` with no build behind it:
+    compare the `Git-SHA` in the jar against the commit you want, never the metadata. Repointing
+    `sensinact.bnd` is worth doing only once Sonatype actually has content.
+    `cnf/local` therefore carries three local builds — `…northbound.sensorthings.rest.gateway`
+    (`0.0.2.202609240827`, gateway #769, since 2026-09-26) and the pair
+    `…core.emf-api` + `…core.impl` (`0.0.2.202611300848`, gateway #817, since 2026-11-30) — and
+    `cnf/build.bnd` registers the `LocalIndexedRepo`; `cnf/local/README.md` says when to delete
+    each. **Override the narrowest set that resolves.** #817 moves
+    `org.eclipse.sensinact.core.emf.{model,twin}` from 0.2.0 to 0.3.0, so its two bundles have to
+    travel together, but every other published bundle imports those at `[0.2,1)` and is unaffected.
+    Never take master as a whole: its `geo-json` (#765) imports `org.jspecify.annotations`, which
+    no index here provides.
   - **Never `mvn install` the gateway into `~/.m2`.** It overwrites all 64 `0.0.2-SNAPSHOT` jars
     bnd reads without touching the `.jar.json` sidecars, so the cache serves a build it does not
     describe, local resolves stop matching CI, and with master's jspecify import they stop
