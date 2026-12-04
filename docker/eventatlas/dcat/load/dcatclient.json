@@ -1,0 +1,55 @@
+{
+	/* The DCAT.Atlas portal this runtime publishes to. Copy this file, set the address, and name
+	 * it to the container:
+	 *
+	 *   volumes:
+	 *     - ./dcat/load:/opt/eventatlas/runtime/load:ro
+	 *   environment:
+	 *     JAVA_TOOL_OPTIONS: >-
+	 *       -Dconfigurator.initial=file:///opt/eventatlas/runtime/load/dcatclient.json
+	 *
+	 * It is mounted rather than baked into the image because a portal address and its credentials
+	 * are deployment configuration. A container started without it has no client at all, which is
+	 * the off switch: the publication handler then reports that no portal is configured, and
+	 * publishes nothing.
+	 *
+	 * `dcat.portal` is the name a DcatPublication in the deployment model refers to. A publication
+	 * that names no portal uses the single configured client; with two clients and no name, the
+	 * publication is refused, because guessing which catalogue receives open data is not a
+	 * decision this runtime may take.
+	 *
+	 * `base.uri` is the address THIS runtime reaches the portal at - inside a compose network,
+	 * the service name. It is not the address the portal publishes its own identities under; that
+	 * is the portal's own PUBLIC_BASE_URL.
+	 *
+	 * Credentials are named, never written: `auth.token.env` and `auth.apikey.env` hold the NAME
+	 * of an environment variable, the same rule the deployment model follows for its MQTT and
+	 * database passwords. Leave auth.type NONE while the portal has no authentication. */
+	":configurator:resource-version": 1,
+	":configurator:symbolic-name": "org.eclipse.fennec.event.atlas.dcat.client",
+	":configurator:version": "1.0.0",
+
+	"org.eclipse.fennec.dcat.atlas.client~portal": {
+		"dcat.portal": "portal",
+		"base.uri": "http://dcatatlas:8080/rest/",
+		"auth.type": "NONE",
+
+		/* `caller.system` is who this runtime writes as, and the ONLY place that identity is
+		 * configured. The portal stamps it on every entry it creates (`managedBy`) and from then
+		 * on only that system may change or delete the entry, so it is also what lets a restarted
+		 * runtime find what it published last time: the publication handler asks the portal
+		 * (GET /whoami) which caller it makes of this client, rather than carrying a copy of the
+		 * value that could disagree with this one.
+		 *
+		 * It must be stable across restarts and unique per publishing runtime: two runtimes
+		 * sharing one value each see the other's entries as their own and withdraw them. Unset
+		 * writes anonymously - the entries claim nothing, anyone may overwrite them, and no
+		 * reclaim is possible.
+		 *
+		 * Where a gateway (APISix/Keycloak) fronts the portal it writes this header itself and
+		 * strips the client's copy, so there this value is ignored. `caller.header` must name the
+		 * header the portal reads; the default is the portal's own default, and a header it does
+		 * not read makes the write anonymous rather than failing it. */
+		"caller.system": "event.atlas"
+	}
+}

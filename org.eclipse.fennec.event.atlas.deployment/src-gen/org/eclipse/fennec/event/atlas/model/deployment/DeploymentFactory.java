@@ -135,6 +135,24 @@ public interface DeploymentFactory extends EFactory {
 	InferenceConfig createInferenceConfig();
 
 	/**
+	 * Returns a new object of class '<em>Northbound Interface</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Northbound Interface</em>'.
+	 * @generated
+	 */
+	NorthboundInterface createNorthboundInterface();
+
+	/**
+	 * Returns a new object of class '<em>Published Dataset</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Published Dataset</em>'.
+	 * @generated
+	 */
+	PublishedDataset createPublishedDataset();
+
+	/**
 	 * Returns the package supported by this factory.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

@@ -23,15 +23,26 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Dictionary;
 import java.util.HashMap;
 import java.util.Hashtable;
+import java.util.List;
 import java.util.Map;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 
+import org.eclipse.fennec.event.atlas.deployment.PublicationHandler;
+import org.eclipse.fennec.atlas.configuration.DcatPublication;
 import org.eclipse.fennec.event.atlas.model.deployment.DeploymentFactory;
 import org.eclipse.fennec.event.atlas.model.deployment.EventAtlasDeployment;
 import org.eclipse.fennec.event.atlas.model.deployment.HistorizationFilter;
 import org.eclipse.fennec.event.atlas.model.deployment.HistoryConfig;
+import org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface;
+import org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterfaceKind;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.osgi.service.cm.Configuration;
@@ -50,12 +61,48 @@ class DeploymentConfiguratorImplTest {
 	private DeploymentConfiguratorImpl configurator;
 	private final Map<String, Configuration> configurations = new HashMap<>();
 
+	private final List<LogRecord> logged = new ArrayList<>();
+	private Handler logCapture;
+
 	@BeforeEach
 	void setUp() throws Exception {
 		configurationAdmin = mock(ConfigurationAdmin.class);
 		configurator = new DeploymentConfiguratorImpl();
 		configurator.configurationAdmin = configurationAdmin;
 		when(configurationAdmin.listConfigurations(anyString())).thenReturn(null);
+
+		// The publication diagnosis has exactly one observable effect - a log line - so the test
+		// reads the log rather than pretending there is something else to assert.
+		logCapture = new Handler() {
+			@Override
+			public void publish(LogRecord record) {
+				logged.add(record);
+			}
+
+			@Override
+			public void flush() {
+			}
+
+			@Override
+			public void close() {
+			}
+		};
+		logCapture.setLevel(Level.ALL);
+		configuratorLogger().addHandler(logCapture);
+	}
+
+	@AfterEach
+	void tearDown() {
+		configuratorLogger().removeHandler(logCapture);
+	}
+
+	private static Logger configuratorLogger() {
+		return Logger.getLogger(DeploymentConfiguratorImpl.class.getName());
+	}
+
+	private List<String> warnings() {
+		return logged.stream().filter(record -> record.getLevel().intValue() >= Level.WARNING.intValue())
+				.map(LogRecord::getMessage).toList();
 	}
 
 	@Test
@@ -133,6 +180,71 @@ class DeploymentConfiguratorImplTest {
 		assertThat(DeploymentConfiguratorImpl.escapeFilterValue("a*b")).isEqualTo("a\\*b");
 		assertThat(DeploymentConfiguratorImpl.escapeFilterValue("a)b")).isEqualTo("a\\)b");
 		assertThat(DeploymentConfiguratorImpl.escapeFilterValue("plain")).isEqualTo("plain");
+	}
+
+	// --- the publication diagnosis (configuration-policy=require makes silence the default) ---
+
+	@Test
+	void aDeclaredPublicationWithNoHandlerPresentIsWarnedAbout() throws Exception {
+		configurator.apply("eventatlas", deploymentWithPublication());
+
+		assertThat(warnings()).anySatisfy(warning -> assertThat(warning)
+				.contains("declares a publication, but no publication handler is present"));
+	}
+
+	@Test
+	void theWarningNamesTheHandlerBundleAndWhereToLook() throws Exception {
+		configurator.apply("eventatlas", deploymentWithPublication());
+
+		assertThat(warnings()).anySatisfy(warning -> assertThat(warning)
+				.contains("org.eclipse.fennec.event.atlas.publication.dcat").contains("scr:list"));
+	}
+
+	@Test
+	void aBoundHandlerSilencesTheWarning() throws Exception {
+		configurator.addPublicationHandler(() -> "dcat");
+
+		configurator.apply("eventatlas", deploymentWithPublication());
+
+		assertThat(warnings()).noneSatisfy(warning -> assertThat(warning).contains("publication handler"));
+	}
+
+	@Test
+	void aHandlerThatLeavesBringsTheWarningBack() throws Exception {
+		PublicationHandler handler = () -> "dcat";
+		configurator.addPublicationHandler(handler);
+		configurator.removePublicationHandler(handler);
+
+		configurator.apply("eventatlas", deploymentWithPublication());
+
+		assertThat(warnings()).anySatisfy(warning -> assertThat(warning)
+				.contains("no publication handler is present"));
+	}
+
+	@Test
+	void anInterfaceThatOptsOutOfPublicationIsNotWarnedAbout() throws Exception {
+		EventAtlasDeployment deployment = deploymentWithPublication();
+		deployment.getInterfaces().get(0).setPublication(null);
+
+		configurator.apply("eventatlas", deployment);
+
+		assertThat(warnings()).noneSatisfy(warning -> assertThat(warning).contains("publication handler"));
+	}
+
+	/** A deployment whose interface opts in to publication - the trigger for the diagnosis. */
+	private EventAtlasDeployment deploymentWithPublication() {
+		EventAtlasDeployment deployment = FACTORY.createEventAtlasDeployment();
+		deployment.setDeploymentId("eventatlas");
+		DcatPublication publication = org.eclipse.fennec.atlas.configuration.AtlasConfigFactory.eINSTANCE.createDcatPublication();
+		publication.setId("open-data");
+		publication.setCatalog("jena");
+		deployment.getPublications().add(publication);
+		NorthboundInterface iface = FACTORY.createNorthboundInterface();
+		iface.setId("sta");
+		iface.setKind(NorthboundInterfaceKind.SENSORTHINGS_REST);
+		iface.setPublication(publication);
+		deployment.getInterfaces().add(iface);
+		return deployment;
 	}
 
 	private EventAtlasDeployment deploymentWithFilter(String filterName) {

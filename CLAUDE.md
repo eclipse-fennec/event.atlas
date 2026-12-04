@@ -22,8 +22,8 @@ Gradle graph automatically):
 | `…event.atlas.deployment` | the **deployment** metamodel (`model/event-atlas-deployment.ecore` → `src-gen`) + `DeploymentConfigurator`, which turns an `EventAtlasDeployment` XMI into ConfigAdmin configurations. Additive: an absent section is not written, and a PID another writer already owns is left alone. See `docs/event-atlas-deployment-model.md` |
 | `…event.atlas.mapping.tests` | OSGi integration tests (Felix via the bnd launcher) + the domain test models |
 | `…event.atlas.mapping.runtime` | **no code** — carries `launch.bndrun` and `eventatlas.runtime_docker.bndrun`, and the `runtime/{mappings,profiles,deployment}` mount-point skeleton |
-| `…event.atlas.mapping.local.config` | resource-only configurator bundle for `launch.bndrun` (Model Atlas client + file providers, including the `event-atlas-deployment` registry + the MQTT/REST southbound wiring + the timescale history store) |
-| `…event.atlas.mapping.docker.config` | resource-only configurator bundle baked into the docker image — four resources: `config.json` (file providers — mappings, profiles and the `event-atlas-deployment` registry — + Model Atlas client + MQTT southbound), `sensinact.json` (session manager, the named HTTP/Jersey whiteboards, northbound REST, SensorThings REST + MQTT broker), `timescale.json` (the history store) and `inference.json` (model inference, **off unless `EVENTATLAS_INFERENCE_ENABLED` and `INFERENCE_NAMESPACE` are set**; it also carries the outbound host allow-list the batch path needs) |
+| `…event.atlas.mapping.local.config` | resource-only configurator bundle for `launch.bndrun` (Model Atlas client + file providers, including the `event-atlas-deployment` registry + the MQTT/REST southbound wiring + the timescale history store + `dcat.json`, the DCAT publication handler) |
+| `…event.atlas.mapping.docker.config` | resource-only configurator bundle baked into the docker image — five resources: `config.json` (file providers — mappings, profiles and the `event-atlas-deployment` registry — + Model Atlas client + MQTT southbound), `sensinact.json` (session manager, the named HTTP/Jersey whiteboards, northbound REST, SensorThings REST + MQTT broker), `timescale.json` (the history store), `inference.json` (model inference, **off unless `EVENTATLAS_INFERENCE_ENABLED` and `INFERENCE_NAMESPACE` are set**; it also carries the outbound host allow-list the batch path needs) and `dcat.json` (the DCAT publication handler — `public.base.url` and the retry interval; the portal client itself is **mounted**, not baked in) |
 | `…event.atlas.mapping.test.component` | test-only southbound simulator (`WeatherReportsSimulator`), renders a WeatherReports XMI periodically and pushes it |
 | `…event.atlas.southbound.common` | the shared southbound ingress: `PayloadIngest` deserializes a payload (XMI or JSON), pushes it and reports an `IngestResult` (`APPLIED`, `NO_MAPPING`, `MODEL_UNKNOWN`, `PARSE_ERROR`, `FORMAT_UNSUPPORTED`, …), plus the optional `UnknownModelHandler` hook it offers unhandled payloads to |
 | `…event.atlas.southbound.sampling` | `PayloadSampleCollector` — the `UnknownModelHandler` implementation that buffers unhandled payloads per channel and hands a closed `PayloadSampleSet` to a `PayloadSampleSetHandler` |
@@ -31,6 +31,7 @@ Gradle graph automatically):
 | `…event.atlas.model.inference.chat` | `BatchChatCompletionAdapter` — the only bundle here that depends on an AI stack: binds the `ChatCompletion` port to a Fennec AI `BatchChatCompletionService`, runs the completion as a batch and resumes an unfinished turn until the agent reaches its structured answer. Not deploying it is one way a runtime opts out of inference; since 2026-09-04 configuration is the other. The synchronous `ChatCompletionAdapter` was deleted on 2026-10-12 (#75): a synchronous request stops at the provider's ~10-iteration budget, so it could only ever half-finish the task |
 | `…event.atlas.mqtt.southbound.adapter` | `MqttPayloadListener` — binds a SensiNact MQTT handler's topics and feeds each payload through `PayloadIngest` |
 | `…event.atlas.rest.southbound.adapter` | `PayloadIngestResource` — `POST <whiteboard base>/ingest/{channel}`; the HTTP status mirrors the `IngestResult` outcome |
+| `…event.atlas.publication.dcat` | `DcatPublicationConfigurator` — the omittable publication handler: a second listener on the `event-atlas-deployment` registry that turns the model's publication sections into `dcat:DataService` / `dcat:Dataset` entries in a DCAT.Atlas portal. Writes **no** ConfigAdmin and claims no PID, so the one-writer-per-PID rule is untouched. `configuration-policy=require`: a runtime without an `event.atlas.publication.dcat` configuration registers no handler, which is what `DeploymentConfigurator` counts to warn that a declared publication has no carrier |
 
 `docker/eventatlas/` (not a bnd project, in `bnd_exclude`) holds the Dockerfile and
 `docker-compose.example.yml` (the image plus a TimescaleDB, the runnable history example); its
@@ -74,18 +75,19 @@ scans the SBOM with Trivy and **fails on fixable HIGH/CRITICAL findings**; `bndV
 version within the policy. A fix is a version bump in `cnf/ext/central.mvn` plus a re-resolve of
 the three runtime bndruns. The SBOM target list is `sbomBndruns` in the root `build.gradle`.
 
-Baseline as of 2026-11-30: `./gradlew clean build` is green — **119 OSGi tests, 1 `@Disabled`**
+Baseline as of 2026-12-04: `./gradlew clean build` is green — **119 OSGi tests, 1 `@Disabled`**
 (`ModelManagerAdminResourceProbeTest`, a destructive probe that adds a dynamic attribute to the
-shared generated `Admin` EClass) — plus **496 plain-JUnit tests** across eleven projects. The
+shared generated `Admin` EClass) — plus **545 plain-JUnit tests** across thirteen projects. The
 mapping project contributes 252 of them (`ProviderModelMapperTest`, `ChangeRuleFilterImplTest`,
 `BindingResolverTest`, `MappingProfileValidationTest`, `GeneratedResourceValidationTest`,
 `DynamicMappingPackageTest`, `AdminResourceGateTest`, `CollectionFilterTest`,
 `FilteredServiceSourceTest`, the #91 set — `ValueConverterMappingTest`,
 `ValueFunctionMappingTest`, `ConstantResourceValueTest`, `ScaledResourceValueTest`,
 `ExpressionMappingTest` — and the payload-named-service set, `ServiceNameMappingTest` and
-`ForEachServiceTest`, `AdminFeatureMappingTest`, `ResourceMetadataMappingTest`); the deployment project 44 (`DeploymentPlannerTest`,
+`ForEachServiceTest`, `AdminFeatureMappingTest`, `ResourceMetadataMappingTest`); the deployment project 52 (`DeploymentPlannerTest`,
 `DeploymentConfiguratorImplTest`, `ExampleDeploymentTest`, `ShippedConfigOverlapTest`,
-`DynamicDeploymentPackageTest`); `…mapping.ocl` 16.
+`DynamicDeploymentPackageTest`); `…mapping.ocl` 16; `…publication.dcat` 30
+(`DcatMapperTest`, `ExamplePublicationTest`).
 
 - **`build` already runs `testOSGi`** — the tests project's `check` depends on it, so a plain
   `./gradlew build` launches Felix. No need to add `testOSGi` to the command line.
@@ -163,6 +165,25 @@ Two bndruns live in `…mapping.runtime` (`…mapping/launch.bndrun` is an older
 - **The bnd resolver only sees package requirements, not DS service references** — that is why
   `org.apache.aries.typedevent.bus` is listed in `-runrequires` by hand; without it the gateway
   resolves but never activates.
+- **Every `FileEObjectProvider` configuration carries `required.nsuris`, and it is
+  load-bearing.** The provider walks its locations **once**, at activation, so without the gate it
+  can read its XMIs before the bundle carrying their metamodel has registered its EPackage, and the
+  content is lost until the next restart: every file skipped with `PackageNotFoundException` and the
+  registry publishing `0 entries`. Reproduced 2026-12-01 in the exported docker runtime,
+  consistently, with the provider configured from the bundle as well as from a mounted file — with
+  the DCAT example *and* with `deployment-history-tuning.xmi`, so file mode simply did not work.
+  The gate is the fix emf.osgi shipped that same day
+  (`org.eclipse.fennec.emf.osgi.eobject.registry` 1.1.0.202612011034, build 34): the provider holds
+  a dynamic `0..n` reference to `EPackage` and loads once every listed nsURI is registered,
+  logging `every required EPackage […] is registered - loading now`. Gate each provider on the
+  metamodel of the documents it reads — the deployment nsURI for the deployment directory, the
+  mapping nsURI for mappings *and* profiles (a `MappingProfile` is in the mapping metamodel). An
+  nsURI that never registers means that provider never loads, so do not list a domain model a
+  file-mode runtime may not carry. `AtlasEObjectProvider` has had the same gate all along.
+  **A `-runstartlevel` block was the interim workaround and is gone** (removed 2026-12-01, once
+  the gate was verified): a run with neither start levels nor an ordering trick reports
+  `initial load complete (1 entries)` and publishes to DCAT. A new runtime bndrun therefore needs
+  no start levels — it needs its file providers gated.
 - **All three bndruns blacklist `org.apache.aries.spifly.dynamic.framework.extension`.** The
   framework-extension spifly variant breaks the typed-event bus at startup ("Weaving hook
   failed") and the SensiNact `GatewayThread` never activates. Keep the classic
@@ -239,10 +260,19 @@ Two bndruns live in `…mapping.runtime` (`…mapping/launch.bndrun` is an older
     **`-1`**: a literal `0` would mean "keep no values", i.e. delete the table on the next run.
   - `history-inmemory` (PID `sensinact.history.inmemory`) is indexed but deployed by no bndrun
     here — history without a database, for tests and demos.
-- **Docker config is a bundle, not a mounted file.** The Felix configurator's
-  `configurator.initial` pass runs before the runtime's JSON provider is wired and fails with
-  "Invalid JSON", so the docker wiring is baked into `…mapping.docker.config`. See
-  `docker/eventatlas/README.md` for the local image build and the `content/` layout.
+- **Docker config is a bundle, and the DCAT portal client is a mounted file.** The runtime
+  wiring is baked into `…mapping.docker.config`. A mounted `configurator.initial` file *does*
+  work — verified 2026-12-01 against the exported runtime jar (Felix 7.0.5, configurator 1.0.18),
+  with and without `/* … */` comments; the older note here claiming it fails with "Invalid JSON"
+  was wrong. That pass is applied **before the model bundles register their EPackages**, which
+  used to make it unfit for the wiring; with `required.nsuris` on the file provider it no longer
+  is — a mounted, gated `FileEObjectProvider~deployment` loads correctly (measured the same day,
+  against the unmodified export). The split stands on what belongs in an image rather than on
+  that hazard: mount only what carries no EMF — the `org.eclipse.fennec.dcat.atlas.client`
+  factory configuration, which is a portal address plus credentials and therefore has no business
+  in an image. `docker/eventatlas/dcat/load/dcatclient.json` is the file to copy; data.atlas
+  splits it the same way. See `docker/eventatlas/README.md` for the local image build and the
+  `content/` layout.
 
 ## The deployment model (optional, additive)
 
@@ -318,6 +348,67 @@ A deployment can be described as a model instead of forty environment variables:
   mechanically derived from the `.ecore`, so a new classifier needs its `genClasses`/`genFeatures`
   entry too. As with the mapping metamodel: never hand-edit `src-gen`, and **ask the user** before
   changing the `.ecore`/`.genmodel`.
+- **`DcatPublication` is not a class of the deployment metamodel - it comes from the shared atlas
+  configuration model.** Since 2026-12-03 (fennec.models#36) the `.ecore` references
+  `https://eclipse.org/fennec/atlas/configuration/1.0.0#//DcatPublication` and the genmodel names
+  the shared genmodel in `usedGenPackages`; until then the class was a hand-kept mirror of the
+  data.atlas one. Java code imports `org.eclipse.fennec.atlas.configuration.DcatPublication` and
+  creates one through `AtlasConfigFactory`. The bundle
+  `org.eclipse.fennec.atlas.configuration.model` is in `central.mvn` and, through the deployment
+  bundle's import, in the `launch` and docker `-runbundles`. Existing deployment XMIs are
+  unaffected (`publications` carries no `xsi:type`), but **a Model Atlas now needs two schemas
+  seeded**, the deployment metamodel and the shared one. `DynamicDeploymentPackageTest` loads the
+  DCAT example against the `.ecore` alone with the shared package registered and is the guard.
+  Everything else the two models overlap in (`MqttBroker`, `PayloadFormat`, `codecTypeMapId`,
+  `TimescaleStorage`) is still local here.
+- **The publication sections write nothing, and that is what makes them additive.**
+  `publications` / `interfaces` / `datasets` are read by `…event.atlas.publication.dcat`, a second
+  listener on the same registry, so adding them to a model that already configures a runtime
+  cannot collide with anything. Publication is opt-in per element: an interface or a dataset is
+  published only where it references a `DcatPublication`. **The sections describe the northbound
+  interfaces, they do not configure them** — SensorThings REST, the SensorThings MQTT broker and
+  northbound REST are still switched on by `configs/sensinact.json`, and an interface declared
+  here that the runtime does not serve is advertised and answers nothing. Two settings stay out of
+  the model: `public.base.url` on `event.atlas.publication.dcat` (a runtime behind a proxy cannot
+  know its own public address) and the portal itself, the `org.eclipse.fennec.dcat.atlas.client`
+  factory configuration, which is mounted. **A derived endpoint URL needs an `<http>` section, and
+  an `<http>` section claims `org.apache.felix.http~<whiteboardName>`** — a PID
+  `configs/sensinact.json` already owns, so in a shipped runtime the guard refuses it and the
+  derived URL never arrives. `model/examples/deployment-dcat-publication.xmi` therefore declares
+  every `endpointUrl` and claims no configuration at all, which `ExampleDeploymentTest` pins
+  (`plan.records()` is empty) and `ExamplePublicationTest` plans with an *empty* public base URL.
+  The user-facing description is `docs/event-atlas-deployment-model.md`, section
+  "Publishing to a DCAT catalogue".
+- **A restart reclaims what a previous run published, and the identity comes from the portal.**
+  `DcatPublicationConfigurator` keeps what it published in memory, so a restart would otherwise
+  reconcile only against the current model and leave an entry the model dropped while the runtime
+  was down in the catalogue for ever. The portal is asked instead: it stamps every entry with the
+  identity of the system that created it. **That identity is configured in exactly one place** —
+  `caller.system` on the mounted `org.eclipse.fennec.dcat.atlas.client` configuration — because
+  the handler asks `GET /whoami` which caller the portal makes of the client rather than carrying
+  a copy. The copy is what the handler had until 2026-12-01 (`managed.by`, now gone): a value that
+  disagreed with the client's asked for an identity nothing carried and found nothing, which looks
+  exactly like a runtime that has published nothing yet. Asking also survives a gateway in front
+  of the portal, which is allowed to overwrite the header the identity travels in. Two answers
+  leave nothing to sweep and are logged rather than retried, because neither can change while the
+  component runs: *no identity* (no `caller.system`, or a header this portal does not read — the
+  writes were never stamped) and *no `/whoami`* (the portal predates the endpoint). The pass runs
+  **once per start**, `reclaim.delay.ms` after activation, because the registry delivers
+  deployments one at a time and has no initial-load signal; a deployment slower than that is
+  deleted and then published again by its own sync, which is why the delay is a knob and not a
+  guess. A pass that cannot reach every portal does nothing and retries. One identity per
+  publishing runtime: two runtimes sharing a `caller.system` each delete the other's entries.
+  Verified 2026-12-01 against a portal built from the dcat.atlas working tree — a shrunken model's
+  `sensorthings-mqtt` was deleted on the next start while an entry managed by nobody was left
+  alone. **This needs a dcat.atlas newer than the `1.0.0.202611301016` snapshot on both ends**:
+  `caller.system`, `whoami()` and `idsManagedBy(collection)` on the client, and, on the portal,
+  `GET /whoami` plus the `managedBy` query parameter on the collection listings — an older portal
+  answers that filtered listing with the whole collection. **Both ends have been published since
+  2026-12-02**, from dcat.atlas PR #87 on `snapshot`: the client bundles as
+  `1.0.0.202612021215-SNAPSHOT` (build 25 on Central Snapshots), which is what the `central.mvn`
+  entries resolve to, and the portal as `eclipsefennec/dcat.atlas:1.0.0.202612021215-SNAPSHOT`,
+  which `:snapshot` now points at. That retired the three local client builds `cnf/local` carried
+  for a day; verifying a reclaim no longer needs a portal built from a working tree.
 - **Every `-generate` instruction pins `lineEndings=lf`.** `src-gen` is committed with LF, and the
   emf.osgi codegen defaults to the *platform* line separator, so without it a Windows build
   rewrote all 189 generated files with CRLF (first seen with the emf.osgi `1.1.0` snapshot of
@@ -1148,6 +1239,16 @@ EPackages a runtime maps must be registered in that runtime.
      **`assertj-core` has no bnd repo source any more** — it came from `fennecPersistenceTest`.
      The Gradle test classpath is unaffected (the root `build.gradle` pins it); a bnd
      `-testpath: assertj-core` in a project's `bnd.bnd` finds nothing, silently.
+
+  **4. Central Snapshots purges a snapshot about 90 days after it was published, so a workspace
+     that was green in the morning breaks in the afternoon with no commit in between.** On
+     2026-12-01 `org.geckoprojects.libraries:io.grpc.{core,netty}:1.82.2-SNAPSHOT` (build 5,
+     published 2026-09-01) started answering 404 there. The failure is raised while the repository
+     index is read, so **every** bnd resolve in the workspace failed —
+     `No metadata for revision …io.grpc.netty` — whatever the bndrun actually asked for. The DIM
+     nexus still served it, so the two lines moved to `cnf/ext/nexus.maven`, exactly as
+     `org.gecko.weather.model` did before them. Diagnose it with a HEAD request against both
+     hosts: the error names the artifact, never the repository that lost it.
 
   For 1 and 2 the fix is the same: declare it in `central.mvn`, at the version the rest of that
   library family already uses. After changing a bndrun's `-runbundles`, cross-check every entry

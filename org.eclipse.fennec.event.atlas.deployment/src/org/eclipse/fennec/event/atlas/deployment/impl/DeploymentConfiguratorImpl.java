@@ -19,9 +19,11 @@ import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Level;
@@ -32,7 +34,10 @@ import org.eclipse.fennec.emf.osgi.eobject.registry.EObjectRegistryEntry;
 import org.eclipse.fennec.emf.osgi.eobject.registry.EObjectRegistryListener;
 import org.eclipse.fennec.event.atlas.deployment.ConfigurationRecord;
 import org.eclipse.fennec.event.atlas.deployment.DeploymentPlan;
+import org.eclipse.fennec.event.atlas.deployment.PublicationHandler;
 import org.eclipse.fennec.event.atlas.model.deployment.EventAtlasDeployment;
+import org.eclipse.fennec.event.atlas.model.deployment.NorthboundInterface;
+import org.eclipse.fennec.event.atlas.model.deployment.PublishedDataset;
 import org.osgi.framework.Constants;
 import org.osgi.framework.InvalidSyntaxException;
 import org.osgi.service.cm.Configuration;
@@ -42,6 +47,8 @@ import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.ConfigurationPolicy;
 import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
+import org.osgi.service.component.annotations.ReferenceCardinality;
+import org.osgi.service.component.annotations.ReferencePolicy;
 
 /**
  * Applies {@link EventAtlasDeployment} models as ConfigAdmin configurations.
@@ -94,6 +101,25 @@ public class DeploymentConfiguratorImpl implements EObjectRegistryListener {
 	/** Package-private so the tests can supply a mock; DS injects it either way. */
 	@Reference
 	ConfigurationAdmin configurationAdmin;
+
+	/**
+	 * The publication handlers present in this runtime, bound only to be counted.
+	 * <p>
+	 * Optional and dynamic, so a handler may arrive or leave at any time and this component never
+	 * waits for one: publication is omittable, and applying a deployment must not depend on it.
+	 * Method injection into a final CopyOnWriteArrayList, because the list is read on the applier
+	 * thread while DS binds on another.
+	 */
+	private final List<PublicationHandler> publicationHandlers = new CopyOnWriteArrayList<>();
+
+	@Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
+	void addPublicationHandler(PublicationHandler handler) {
+		publicationHandlers.add(handler);
+	}
+
+	void removePublicationHandler(PublicationHandler handler) {
+		publicationHandlers.remove(handler);
+	}
 
 	@Activate
 	void activate() {
@@ -159,6 +185,7 @@ public class DeploymentConfiguratorImpl implements EObjectRegistryListener {
 	 */
 	void apply(String deploymentId, EventAtlasDeployment deployment) {
 		reconcileWithConfigAdmin(deploymentId);
+		warnAboutUncarriedPublications(deploymentId, deployment);
 		DeploymentPlan plan = DeploymentPlanner.plan(deployment);
 		plan.problems().forEach(problem -> logger.warning("Deployment '" + deploymentId + "': " + problem));
 
@@ -174,6 +201,34 @@ public class DeploymentConfiguratorImpl implements EObjectRegistryListener {
 		writtenPids.put(deploymentId, nowWritten);
 		logger.info(() -> "Deployment '" + deploymentId + "': " + nowWritten.size() + " configuration(s) applied, "
 				+ stale.size() + " removed" + (plan.hasProblems() ? ", " + plan.problems().size() + " refused" : ""));
+	}
+
+	/**
+	 * Warns when a model declares a publication that nothing in this runtime can carry out.
+	 * <p>
+	 * A {@link PublicationHandler} is omittable and is usually
+	 * {@code configuration-policy=require}, so "the bundle is not deployed" and "the bundle is
+	 * deployed but unconfigured" are both ordinary states - and both leave the publication section
+	 * doing nothing at all, with no error anywhere. A feature meant to put endpoints into a
+	 * catalogue without anybody lifting a finger must not fail that quietly.
+	 * <p>
+	 * It is a diagnosis, not a refusal: the rest of the deployment is applied either way, which is
+	 * the same promise every other section makes.
+	 */
+	private void warnAboutUncarriedPublications(String deploymentId, EventAtlasDeployment deployment) {
+		if (!publicationHandlers.isEmpty() || !declaresPublication(deployment)) {
+			return;
+		}
+		logger.warning("Deployment '" + deploymentId + "' declares a publication, but no publication handler "
+				+ "is present - nothing will be published. Deploy a handler bundle (for DCAT: "
+				+ "org.eclipse.fennec.event.atlas.publication.dcat) and give it its configuration; a handler "
+				+ "whose component requires configuration stays unsatisfied without one, so check scr:list.");
+	}
+
+	private static boolean declaresPublication(EventAtlasDeployment deployment) {
+		return deployment.getInterfaces().stream().map(NorthboundInterface::getPublication).anyMatch(p -> p != null)
+				|| deployment.getDatasets().stream().map(PublishedDataset::getPublication)
+						.anyMatch(p -> p != null);
 	}
 
 	/**

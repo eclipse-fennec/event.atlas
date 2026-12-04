@@ -12,11 +12,8 @@ jakarta.json:jakarta.json-api:2.1.3
 # Google Protocol Buffers (EMF <-> Protobuf utility). The jar ships OSGi metadata.
 com.google.protobuf:protobuf-java:4.35.1
 
-# OSGi-fied grpc: the gecko wrap bundles (io.grpc.core merges api/core/stub/protobuf/
-# protobuf-lite/util — io.grpc is a split package upstream; io.grpc.netty is the unshaded
-# transport over the official io.netty bundles). These are what resolves at OSGi runtime.
-org.geckoprojects.libraries:io.grpc.core:1.82.2-SNAPSHOT
-org.geckoprojects.libraries:io.grpc.netty:1.82.2-SNAPSHOT
+# OSGi-fied grpc: the gecko wrap bundles moved to cnf/ext/nexus.maven on 2026-12-01 - Central
+# Snapshots purged them. See the note there.
 
 # grpc-java for the gRPC client (build/test only — the upstream jars carry NO OSGi metadata).
 # grpc-inprocess/-core/-util + guava/perfmark are the in-process test-runtime closure.
@@ -201,6 +198,11 @@ org.eclipse.fennec.codec:org.eclipse.fennec.codec.workspace.library:0.1.0-SNAPSH
 org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.library.workspace:0.1.1-SNAPSHOT
 org.eclipse.fennec.models:org.eclipse.fennec.common.models.library:0.0.1-SNAPSHOT
 
+# The shared atlas configuration model (eclipse-fennec/fennec.models). The deployment metamodel
+# takes DcatPublication from it (fennec.models#36) instead of carrying its own copy, as the
+# Data Atlas configuration model does. Needs build 16 (2026-12-03) or later.
+org.eclipse.fennec.models:org.eclipse.fennec.atlas.configuration.model:1.0.0-SNAPSHOT
+
 # Dropwizard metrics - the sensinact gateway core's metrics support. cnf/ext/sensinact.maven
 # also pins it, but the Eclipse SensiNact repos do not serve third-party artifacts, so it has
 # to be declared here to be fetchable on a clean CI runner.
@@ -262,3 +264,9 @@ org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5
 # whose Import-Package is java.lang and nothing else - so this workspace needs no part of the
 # SDK closure. Deploying an MCP *server* would; nothing here does.
 org.eclipse.fennec.mcp:org.eclipse.fennec.mcp.endpoint:0.1.0-SNAPSHOT
+
+#DCAT
+org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.api:1.0.0-SNAPSHOT
+org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.impl:1.0.0-SNAPSHOT
+org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.osgi:1.0.0-SNAPSHOT
+org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.dcatap.de.model:1.0.0-SNAPSHOT

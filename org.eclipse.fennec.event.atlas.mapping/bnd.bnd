@@ -46,3 +46,4 @@ Bundle-Version: 1.0.0.SNAPSHOT
 Import-Package: \
 	org.eclipse.sensinact.*;resolution:=optional,\
 	*
+-testpath: assertj-core
