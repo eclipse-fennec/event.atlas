@@ -38,7 +38,7 @@ public class MappingEPackageConfigurator implements EPackageConfigurator {
 	 * service property.
 	 * @generated
 	 */
-	public static final String FINGERPRINT = "fp1:a9227d7920f93e8572463f1e350d2e2e5a22a8da1f5e98ebf78db0cf0e35fe8f";
+	public static final String FINGERPRINT = "fp1:2a2fbfabeb85ac28432a6afe2357617f8f8e1093bc245a2296131bb196e77940";
 
 	private MappingPackage ePackage;
 

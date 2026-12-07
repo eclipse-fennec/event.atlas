@@ -147,6 +147,173 @@ All feature paths honour [collection navigation](#collections).
 | `services` (child, 0..\*) | The [service mappings](#service-mapping). |
 | `admin` (child) | The [admin service](#admin-service). |
 | `profile` (ref) | Optional [mapping profile](#mapping-profiles) this mapping conforms to. |
+| `selector` (child) | Optional — which messages this mapping serves, see [Selecting by message](#selecting-by-message). Without one it serves every message of its `providerClasses`. |
+
+### Selecting by message
+
+`providerClasses` says *what* a mapping reads. A selector says *which messages* it reads,
+matching on the envelope every southbound message arrives in — the topic it was published to,
+the event type, the schema the payload was read as.
+
+It exists because one `EClass` is not always one device family. Two intersections can publish
+the same `TLSignalState` on two topics, and without a selector a mapping cannot tell them apart.
+
+**This needs no envelope-rooted mapping.** Both mappings stay payload-rooted and name the same
+`providerClasses`; the EClass lookup returns both, and the selector keeps the one whose topic
+matched. So one message type published per site can have its own provider naming and its own
+target model, from two ordinary mappings that differ only in their selector. Rooting a mapping at
+the envelope is a separate choice, and it is for *reading* envelope values — see
+[Mapping the envelope itself](#mapping-the-envelope-itself).
+
+```xml
+<selector source="5g/ilsa/#" sourceExcludes="5g/ilsa/lobedaer-platz/#"/>
+```
+
+| Attribute | Meaning |
+|---|---|
+| `source` (0..\*) | MQTT topic filters this mapping serves. Any one of them matching is enough. No `source` says nothing about the source. |
+| `sourceExcludes` (0..\*) | Topic filters this mapping does **not** serve. An exclude beats every include. |
+| `type` | The CloudEvents `type`, compared exactly. |
+| `dataschema` | The schema the payload was read as, `<nsURI>#//<EClass>`, compared exactly. |
+
+Every attribute you set must hold; one you leave out is not a condition. A selector that sets
+nothing at all is **refused at registration**, as is one carrying a filter that does not parse —
+a selector that can never match would take the mapping out of service without saying so.
+
+**A source is matched as an MQTT topic filter**: `+` is exactly one level, `#` is the remaining
+levels and must be the last one, and `a/#` matches `a` itself. `*` is an ordinary character.
+The filter is read by the same code that reads a `codec.rootType` entry, so a filter pasted from
+your broker configuration means the same in both places. The source a message carries is its
+topic, or `rest/<channel>` for a payload posted to the ingest endpoint.
+
+#### Every mapping that matches applies
+
+Nothing is ranked. If two mappings match one message, both apply — which is what lets two
+mappings fill different services of one provider. A mapping **without** a selector therefore
+keeps matching every message of its `EClass`, deliberately, even after you add topic-specific
+ones beside it.
+
+That is what `sourceExcludes` is for. Suppose `ilsa-signal-state` serves every intersection, and
+one site gets a controller that reports on another scale, so you add `ilsa-signal-state-lobeda`
+for `5g/ilsa/lobedaer-platz/#`. Both mappings now match that site's messages, both write the same
+resource, and which value survives depends on registration order — a directory listing, which a
+restart can change. A topic filter cannot say "except", because `+` and `#` only ever add topics.
+So the general mapping says it instead:
+
+```xml
+<selector source="5g/ilsa/#" sourceExcludes="5g/ilsa/lobedaer-platz/#"/>
+```
+
+Adding a specific mapping is then a two-file edit. That is the cost, and it is deliberate: it
+scales with the exceptions rather than with the devices, and forgetting the exclude line gives a
+wrong value that names the file to fix — where "the most specific mapping wins" would instead
+drop a composed mapping at one site and tell you nothing.
+
+#### A selector never matches a push without an envelope
+
+`InstancePusher.pushInstance(EObject)` — a programmatic push, with no message behind it — has no
+source, no type and no schema, so no selector can match and no mapping carrying one applies. It
+is an ordinary non-match rather than a special case.
+
+So a mapping that is also pushed programmatically, which includes every mapping exercised by a
+plain `pushInstance`, simply carries no selector. Every example in this guide is of that kind.
+
+### Mapping the envelope itself
+
+`providerClasses` does two jobs. It says which source `EClass`es a mapping applies to, and by
+doing so it **declares the mapping's root** — the object every feature path starts from.
+
+| `providerClasses` names | Root | `self` is | Reaches |
+|---|---|---|---|
+| a domain `EClass` | **payload-rooted** | the payload | the payload directly; not the envelope |
+| `ce::CloudEvent` | **envelope-rooted** | the envelope | `source`, `type`, `time`, `extensions`; the payload below `data` |
+
+Everything in this guide so far is payload-rooted, and nothing about it changes. An
+envelope-rooted mapping is the other choice, and the file says which it is — no rule infers a
+root, and there is one navigation mechanism rather than two.
+
+```xml
+<providerClasses href="https://cloudevents.io/1.0.2#//CloudEvent"/>
+<selector source="5g/ilsa/#"/>
+<services mid="message">
+  <name name="Message"/>
+  <resources name="source" mid="source">
+    <eType xsi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <valueFeature xsi:type="ecore:EAttribute" href="https://cloudevents.io/1.0.2#//CloudEvent/source"/>
+  </resources>
+</services>
+```
+
+The topic is **one feature path step**, `CloudEvent/source`. That is the point: a payload-rooted
+mapping cannot see the topic at all, which is why an adapter otherwise has to copy a topic
+segment into a transient attribute of the model first.
+
+An extension is `CloudEvent/extensions` with a `collectionFilter="key=mqtt.broker"` continuing to
+`value` — an EMF map, read exactly like the one in
+[the iotraffic example](iotraffic-counter-example.md).
+
+#### An envelope-rooted mapping should carry a selector
+
+It names `CloudEvent`, so it claims **every message in the runtime, of every model** — and it
+says nothing about the payload type, because `providerClasses` is spent on the envelope.
+`dataschema` in the selector is the only place left to say what the mapping is for.
+
+One without a selector is **warned about at registration**, naming the mid. It is not refused: a
+runtime serving one device family may legitimately want the catch-all. The degradation is noise
+rather than corruption — a payload of another EClass simply fails in the feature path and is
+logged per message — but the warning is what tells you which file is doing it.
+
+#### Reading into the payload: name `data`, and no cast
+
+`data` is typed `EObject`, so it declares no payload features — but `data` itself is a feature of
+`CloudEvent`, and that is all a path needs. **A feature path crosses it by naming it as its first
+step**, and from there navigates the payload's own EClass, because path navigation is a dynamic
+`eGet` loop that never consults a static type:
+
+```xml
+<valueFeature xsi:type="ecore:EReference" href="https://cloudevents.io/1.0.2#//CloudEvent/data"/>
+<valueFeature xsi:type="ecore:EAttribute" href="…/trafficlight/1.1.1#//TLSignalState/state"/>
+```
+
+The same goes for a `referencedResource` path, so **one block still makes one service per
+collection element** below `data`.
+
+An expression needs no cast either:
+
+```
+self.data.intersectionName
+```
+
+m2x leaves a property it cannot resolve statically to the evaluator, which looks it up on the
+**runtime** type. `self.data.oclAsType(ilsa::TLSignalState).intersectionName` also works and is
+the explicit form, but it is not required — and it costs you the package name of a model you may
+not own.
+
+Both are pinned by `CloudEventIngestTest`.
+
+What *is* weaker below `data` is registration-time validation. A payload-rooted mapping has a
+known class to check its feature paths against; an envelope-rooted one does not past the first
+step, so a wrong feature name there appears at push time instead of at registration.
+
+#### Converting a mapping to an envelope root is not a copy
+
+The envelope has attributes whose names a payload plausibly has too, and an expression that names
+one resolves quietly against the wrong object.
+
+The envelope carries `eventId`, `source`, `specVersion`, `type`, `datacontenttype`, `dataschema`,
+`subject`, `time`, `extensions` and `data`. Note **`eventId`, not `id`** — so an expression like
+`self.id.replaceAll('/', '_')`, carried over from a payload-rooted mapping, fails to parse and
+the mapping falls back to its literal: degraded, and logged once.
+
+The dangerous ones are `type`, `subject`, `time` and `source`. Those parse against the envelope
+and return the envelope's value, silently, where the author meant the payload's. Check every
+expression against the list above when you change a mapping's root.
+
+#### One thing a feature path cannot do
+
+`source` is a flat `EString`, so a feature path reaches the **whole** topic and not a single
+segment of it. A mapping that needs the third segment of `5g/ilsa/<intersection>/state` needs OCL
+string operations or a `ValueFunction`; the engine has no segment index.
 
 ### Name mapping
 
@@ -175,34 +342,39 @@ attribute is typically set (`<name name="Battery"/>`).
 
 ### Timestamps
 
-A `TimestampMapping` decides the observation time. It carries a `strategy` and an optional
-formatting `hint`:
+A `TimestampMapping` decides the observation time. The engine resolves it in this order, and
+the first answer wins:
 
-| `strategy` | Behaviour |
-|---|---|
-| `FEATURE` | Read the time from the timestamp's `featurePath`. |
-| `NOW` | Use the current time. |
-| `FUNCTION` | Compute it from a registered [function](#custom-functions-advanced). |
+1. the `featurePath`, if one is set and this payload carries it;
+2. the static `timestamp` literal;
+3. the current time.
 
 ```xml
 <!-- from the payload -->
-<timestamp strategy="FEATURE">
+<timestamp>
   <featurePath xsi:type="ecore:EAttribute" href="m.ecore#//UplinkMessage/time"/>
 </timestamp>
 
-<!-- gateway clock -->
-<timestamp strategy="NOW"/>
+<!-- gateway clock: no path and no literal -->
+<timestamp/>
 
 <!-- parse a non-standard textual timestamp -->
-<timestamp strategy="FEATURE" hint="yyyy-MM-dd'T'HH:mm:ssX">
+<timestamp hint="yyyy-MM-dd'T'HH:mm:ssX">
   <featurePath xsi:type="ecore:EAttribute" href="m.ecore#//Reading/observedAt"/>
 </timestamp>
 ```
 
-In practice the engine resolves a timestamp by trying the feature path first, then a static
-value, and finally falling back to the current time — so a bare `<timestamp>` with a
-feature path behaves like `FEATURE`. `Instant`, `java.util.Date`, epoch-millis `Long`, and
-(with a `hint`) formatted strings are all understood.
+`Instant`, `java.util.Date` and an epoch-millis `Long` are read as they are. A `String` is read
+with the `hint` when one is set, and as an ISO-8601 instant otherwise — or as ISO when the hint
+does not fit that value.
+
+> **`strategy` does nothing.** The `TimestampStrategy` enum (`NOW`, `FEATURE`, `FUNCTION`) is in
+> the metamodel, and the engine never reads it. The order above is implicit. Do not write
+> `strategy="NOW"` and expect the current time: a mapping with a feature path reads the path.
+
+> **The `hint` reads a string only.** If the feature is an `EDate`, the codec has already made a
+> `java.util.Date` before the mapping runs, and the hint is never used. A date format for a
+> payload belongs to the codec, and not here.
 
 The static value is the `timestamp` attribute on the `<timestamp>` element itself, an ISO-8601
 instant literal:
@@ -243,9 +415,54 @@ A `ServiceMapping` (the `services` child) groups resources. It inherits `mid`, `
 | `timestamp` | Service-level timestamp (optional). |
 | `resources` (0..\*) | Explicit [resource mappings](#resource-mapping). |
 | `referencedResource` | A [ReferenceMapping](#automatic-resource-generation) that auto-generates resources. |
+| `serviceEClass` | The EClass of the service in the twin. The service then carries the resources that EClass declares, with their types - see below. |
 
 You can mix explicit `resources` and an auto-generating `referencedResource` in the same
 service.
+
+### A service of a type you already model: `serviceEClass`
+
+Where the service already exists as an EClass - a `Service` subclass in a deployed `.ecore` -
+name it and the twin builds the service from it:
+
+```xml
+<services mid="thermal">
+  <name name="Thermal"/>
+  <serviceEClass href="ilsa.ecore#//Thermal"/>
+  <resources name="temperature" mid="temperature">
+    <valueFeature xsi:type="ecore:EAttribute" href="p.ecore#//Payload/temp"/>
+  </resources>
+</services>
+```
+
+The service's resources, their types, units and metadata then come from the EClass rather than
+from the resource mappings, and each `<resources>` block only says where its value comes from.
+It works on a model that is already frozen, because the service is put on the provider itself
+(`getOrCreateService`), not into the model - which also means it appears with the first
+payload, not at registration.
+
+It combines with a produced `name`: one `<services>` block with a `serviceEClass` and a name
+read from the payload gives one service of that type for each element, all with the same
+resources.
+
+A `<resources>` whose `mid` is no feature of that EClass is refused at registration, with a
+message naming the service: the service cannot carry it, and adding it to the EClass is the one
+operation that breaks a generated EClass for the whole runtime. While the EClass is still an
+unresolved proxy - its model is not deployed yet - the mapping waits, exactly as it does for an
+unresolved `providerClasses`.
+
+A `referencedResource` is still allowed, and for most mappings it is needed: it is also the path
+that **selects the service's source element**, which is how one block becomes one service per
+element. What it *generates* comes from the referenced payload type, so anything the service
+EClass does not declare is dropped at registration with a warning naming it. A selector
+(`exclude="false"` with no filter) generates nothing, so nothing is dropped.
+
+> **Metadata comes from the EClass.** `name`, `unit` and `extraMetadata` are written into the
+> model resource at registration, and a typed service has no model resource. Its metadata is
+> what the `Metadata` annotations on the EClass's own features carry - which is where a
+> hand-written provider model already keeps `sensorthings.observedArea` and the like. The
+> engine warns once, naming the resources whose model-side metadata it did not write. A
+> `<metadata>` block is unaffected: it is written per push, through the resource itself.
 
 ### Resource mapping
 
@@ -259,6 +476,7 @@ a SensiNact resource:
 | `unit` | Unit string → `unit` metadata (falls back to an Ecore annotation, below). |
 | `eType` | Target `EDataType` (e.g. `EDouble`). The value is converted to it. |
 | `valueFeature` (0..\*) | Feature path to the source value. |
+| `valueMapping` | Richer alternative to `valueFeature`: a `ValueMapping` with the path plus `collectionIndex`/`collectionFilter`, an `expression`, a `functionId`, a `converterId` and a constant `value`. Wins when both are set. |
 | `unitFeature` (0..\*) | Feature path to a dynamic unit value. |
 | `timestamp` | Resource-level timestamp, or a reference to one (`//@timestamp`). |
 | `extraMetadata` (0..\*) | Arbitrary `key`/`value` metadata entries. |
@@ -308,6 +526,42 @@ Annotate the model attribute:
 The annotation sources and keys are defined in `SensinactMapperConstants`:
 `sensinact.mapping` (with `sensinact.mapping.unit` / `sensinact.mapping.description`) and
 `sensinact.mapping.metadata`.
+
+### Metadata the payload decides
+
+`extraMetadata` carries the entries that are the same for every payload, and they are written
+into the twin model once, at registration. A `metadata` entry is read **per push** instead: it is
+a `MetadataMapping`, which is a `FeatureMapping` with a `key`, so the value comes from a sibling
+feature of the mapped value, from a function or from an expression, with a `converterId` after
+it.
+
+```xml
+<resources name="color" mid="color">
+  <eType xsi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+
+  <extraMetadata key="sensorthings.unit.name" value="Farbe"/>   <!-- the same every time -->
+
+  <metadata key="signalGroup">                                   <!-- read from the payload -->
+    <featurePath xsi:type="ecore:EReference" href="t.ecore#//TLSignal/signalGroup"/>
+    <featurePath xsi:type="ecore:EAttribute" href="t.ecore#//TLSignalGroup/id"/>
+  </metadata>
+</resources>
+```
+
+Both write into one namespace, so a `metadata` entry overwrites an `extraMetadata` constant of
+the same key on every push that produces a value.
+
+Two rules are worth knowing because they are deliberate:
+
+- **A producer that yields nothing leaves the entry as it is.** A payload that does not carry the
+  value is not a statement that the metadata is gone — the same reasoning that makes a
+  `collectionFilter` matching nothing skip a service instead of failing the instance. Nothing
+  unsets an entry.
+- **Metadata is written although the change rule drops the value.** The rule describes what the
+  history keeps of the *value*; a unit or a signal group is a different claim. It also lets a
+  resource whose value rarely moves still carry metadata the payload decides. For the same
+  reason a metadata failure is logged and never fails the push: losing a description must not
+  cost the reading it describes.
 
 ## Collections
 
@@ -373,7 +627,7 @@ collection — current weather from `reports[0]`, the 3-hour forecast from `repo
 ```xml
 <services mid="currentWeather">
   <name name="Current Weather"/>
-  <timestamp strategy="FEATURE">  <!-- resolved against reports[0] -->
+  <timestamp>  <!-- resolved against reports[0] -->
     <featurePath xsi:type="ecore:EAttribute" href="w.ecore#//WeatherReport/timestamp"/>
   </timestamp>
 
@@ -402,6 +656,79 @@ so a two-index mapping requires at least two elements in the collection. The com
 worked example is the tests' `data/WeatherReportsProviderMapping.xmi` (its admin service
 selects `reports[0]` the same way).
 
+### One service for each element — a produced service name
+
+A service is normally called by its `mid`. It takes its name from the **payload** instead when
+its `<name>` carries a *producer* — an `expression`, a `functionId` or a `featurePath`. And when
+the service source still holds a collection at that point, the mapping makes **one service for
+each element**, each named from its own element.
+
+```xml
+<services mid="line">
+  <!-- a producer, so the payload names the service -->
+  <name>
+    <featurePath xsi:type="ecore:EAttribute" href="iotraffic.ecore#//TrafficLine/line_number"/>
+  </name>
+
+  <!-- no index, no filter: the collection is kept, so every element becomes a service -->
+  <referencedResource>
+    <featurePath xsi:type="ecore:EReference" href="iotraffic.ecore#//CounterUplink/object"/>
+    <featurePath xsi:type="ecore:EReference" href="iotraffic.ecore#//CounterData/lines"/>
+    <featurePath xsi:type="ecore:EReference" href="iotraffic.ecore#//LineEntry/value"/>
+  </referencedResource>
+</services>
+```
+
+An uplink carrying four lines gives four services — `1`, `3`, `7`, `9` — each with the resources
+generated from its own `TrafficLine`. The next uplink carrying two more adds two more services to
+the same provider.
+
+**A constant name is a label, not the service name.** `<name name="Current Weather"/>` beside
+`mid="currentWeather"` leaves the service called `currentWeather`, exactly as before this
+feature, and a collection beside a constant name still selects a single element. That is
+deliberate: every mapping written so far fills that slot with a label, so reading it as the twin
+name would rename the services of all of them at once — and a set of services needs a name for
+each, which only a producer can give.
+
+**Write one block per shape, not per instance.** Two services over `reports[0]` and `reports[1]`
+are a *positional tuple*: each position means something different and has a human name, so the
+indices are right. Nine services over nine traffic lines, or one per traffic-light signal, are a
+*homogeneous set* whose members identify themselves — one block with a produced name replaces all
+nine. A model that gains a discriminating feature can move from the first shape to the second.
+
+| the source path ends on | `<name>` | result |
+|---|---|---|
+| one object | anything | one service, named by the producer, else by the `mid` |
+| a collection | constant or absent | **one** service: `collectionIndex` or `collectionFilter` picks the element, the `mid` names it |
+| a collection | producer | **one service per element**, each named from its element |
+
+Four details worth knowing:
+
+- **`collectionFilter` narrows the set first**, and every survivor becomes a service. It is how
+  you take some elements and not all.
+- **A non-zero `collectionIndex` still selects one element**, even beside a produced name. A zero
+  one does not, because EMF cannot tell an explicit `collectionIndex="0"` from an unset one — the
+  generated `eIsSet` means "differs from the default", and the default is `0`. Use a
+  `collectionFilter` to select a single element beside a produced name.
+- **Two elements that produce the same name are one service**, the later value wins, and the
+  mapping is named in a warning. Refusing the payload would throw away the elements that *did*
+  produce distinct names.
+- **A producer that yields nothing** falls back to the `<name>`'s own constant, and then to the
+  `mid` — the same rule every other producer in this guide follows.
+
+**The model grows at push time.** A service whose name a payload decides cannot exist before that
+payload arrives, so the engine adds it to the provider's model when the first payload names it,
+with the same resource types, units and metadata that a statically named service gets at
+registration. This needs the pusher to hold a model manager, which `InstancePusher` does; a
+caller that drives the mapper with a twin alone logs a warning and skips such a service. A
+**statically** named service that the twin does not carry stays an error, because creating it
+would hide a broken mapping.
+
+Two things are unaffected. **Profile conformance** still validates the mapping by `mid`, which
+stays static — `required`, `expectedType` and `expectedUnit` all keep working; what a profile
+cannot express is how *many* services the set has. And each service of a set keeps **its own
+change-rule state**, because the rules are keyed by the service's twin name.
+
 ## Automatic resource generation
 
 Typing out one `ResourceMapping` per attribute is tedious for rich types. A
@@ -411,7 +738,7 @@ every attribute of a target EClass automatically.
 ```xml
 <services mid="currentWeather">
   <name name="Current Weather"/>
-  <timestamp strategy="FEATURE">
+  <timestamp>
     <featurePath xsi:type="ecore:EAttribute" href="w.ecore#//WeatherReport/timestamp"/>
   </timestamp>
 
@@ -509,6 +836,45 @@ what the SensorThings northbound shows as the Thing's description (without it a 
 refused at registration with a message naming it; one that bypasses the registry has that
 resource skipped with a warning.
 
+### An admin resource of your own: `extendAdmin`
+
+Set `extendAdmin="true"` on `<admin>` and a `mid` the admin does not have becomes a resource of
+its own instead of a refusal:
+
+```xml
+<admin mid="admin" extendAdmin="true">
+  <name name="Admin"/>
+  <resources name="viewport" mid="viewport">
+    <eType xsi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <valueFeature xsi:type="ecore:EAttribute" href="c.ecore#//CamConfig/viewport"/>
+  </resources>
+</admin>
+```
+
+The engine then builds an `Admin` subclass carrying those resources - their type is the
+`eType` of the resource mapping, `EString` where none is given - and replaces the provider's
+admin with an instance of it, once, on the first payload. Everything else is unchanged:
+change rules, timestamps, metadata and converters work as they do on any other resource, and
+the five sensiNact resources keep their values.
+
+**Know the limit before you use it.** sensiNact's `admin` reference is declared by `Provider`
+and typed `Admin`, so the extra resource exists on the *instance*, not in the model. The two
+lookups disagree, and that decides who sees it:
+
+| reader | sees it? |
+|---|---|
+| a direct resource read - `twin.getResource(provider, "admin", name)`, a `ResourceCommand`, the Gogo shell | yes |
+| the typed-event bus, and so the history provider | yes |
+| the northbound provider description, filters, SensorThings | **no** |
+
+The reason is that the last group builds from *snapshots*, which are made from what the model
+declares. If the value has to be visible northbound, put it in an ordinary service instead -
+that is what the TrafiCam adapter does with `observedArea` beside the admin `viewport`.
+
+A wrong `mid` is no longer caught, which is why this is off by default: with `extendAdmin` a
+typo becomes a new admin resource rather than a refusal. Two things are still refused - a
+resource with no `mid`, and `metadata`, which names a feature `Admin` already has.
+
 > **Timestamps on the admin service.** sensiNact keeps the newer value, and the admin
 > resources are stamped with the provider's creation instant (the provider timestamp of the
 > first mapped payload). An admin update older than that would be dropped silently, with
@@ -517,6 +883,44 @@ resource skipped with a warning.
 > dates an admin update earlier than the provider timestamp of the same payload: the admin
 > values describe the provider, not a measurement. `ValueMapperTest#providerMapping_admin`
 > covers exactly that case.
+
+### Computed admin values
+
+`friendlyNameFeature`, `latitudeRef`, `longitudeRef` and `elevationRef` are bare feature paths:
+they can *read* a value that stands alone in the payload, and nothing else. Each has an optional
+`FeatureMapping` beside it — `friendlyNameMapping`, `latitudeMapping`, `longitudeMapping`,
+`elevationMapping` — which brings the producers and a `converterId` to the same slot:
+
+```xml
+<admin mid="admin">
+  <name name="Admin"/>
+
+  <!-- an expression: a literal combined with a feature, which a path cannot express -->
+  <friendlyNameMapping expression="'ILSA ' + self.intersectionName"/>
+
+  <!-- a converter: two numbers packed into one value -->
+  <longitudeMapping converterId="udp.array.element.0">
+    <featurePath xsi:type="ecore:EReference" href="t.ecore#//TLConfiguration/geoJson"/>
+    <featurePath xsi:type="ecore:EAttribute" href="g.ecore#//GeoJSON/bbox"/>
+  </longitudeMapping>
+</admin>
+```
+
+The containment's declared type is the concrete `FeatureMapping`, so unlike `featurePath` these
+elements need **no `xsi:type`**.
+
+Three rules, the same ones the rest of the guide follows:
+
+- **A `*Mapping` replaces its `*Ref`**, it does not fall back to it — as an `expression`
+  replaces a `featurePath`.
+- **The sibling constant answers when the producer yields nothing**: `friendlyName`, `latitude`,
+  `longitude`, `elevation` keep their meaning.
+- **`elevationMapping` is read**, which `elevationRef` never was.
+
+The case these exist for is a value that holds more than one number. A GeoJSON `bbox` typed as
+`Double[]` is one attribute, so neither a path nor a `collectionIndex` reaches an element, and
+an expression cannot either — OCL returns the array but every collection operation on it
+produces nothing, since a Java array is no OCL collection. A converter takes the element.
 
 ## Mapping profiles
 
@@ -563,14 +967,298 @@ Profile services and resources carry a `required` flag (default `true`) plus
 `expectedType`/`expectedUnit`, which the `MappingProfileRegistry` uses to validate that a
 conforming mapping actually provides what the profile demands.
 
-## Custom functions (advanced)
+## Converting values
 
-Any feature-path element (name, timestamp, value, …) may set a `functionId` instead of, or
-in addition to, a feature path. At runtime the engine looks the id up in a function registry
-and applies the registered `Function<EObject, ?>`; if none is found it falls back to feature
-path traversal. Use this for values that need computation (unit conversion, composing
-fields) that a plain path can't express. Registering functions is done in code against the
-southbound's function registry.
+A feature path reads a value. A **converter** changes it on the way into the twin: Fahrenheit to
+Celsius, tenths of a degree to degrees, a device's own date format to an instant.
+
+A converter is an OSGi whiteboard service. Register a `ValueConverter` with the service property
+`event.atlas.converter.id`, and a mapping selects it by that id:
+
+```java
+@Component(property = ValueConverter.CONVERTER_ID + "=my-converter")
+public class MyConverter implements ValueConverter {
+    public Object convert(Object value) { … }
+}
+```
+
+```xml
+<resources mid="temperature">
+  <eType xsi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EDouble"/>
+  <valueMapping converterId="f2c">
+    <featurePath xsi:type="ecore:EAttribute" href="m.ecore#//Reading/tempF"/>
+  </valueMapping>
+</resources>
+```
+
+`converterId` lives on `FeatureMapping`, so it works wherever one appears: a `ValueMapping`, a
+`NameMapping` and a `TimestampMapping`. The converter runs on what the **feature path**
+produced, and before the value is read as the resource's `eType` — so a converter may return a
+different type than it was handed.
+
+Two outcomes are worth knowing:
+
+- **An unknown id passes the value through unconverted**, and the id is logged once. A typo
+  does not empty a resource, but it does publish an unconverted value.
+- **A converter that throws, or returns `null`, drops the value.** The resource keeps what it
+  had.
+
+### The two converters that ship here
+
+Both are factory components with `configuration-policy=require`, so a runtime that configures
+none publishes no converter at all.
+
+| factory pid | properties | what it does |
+|---|---|---|
+| `event.atlas.converter.linear` | `factor`, `offset` | `value * factor + offset` |
+| `event.atlas.converter.instant` | `pattern` | reads a value as an instant |
+
+```json
+"event.atlas.converter.linear~f2c": {
+    "event.atlas.converter.id": "f2c",
+    "factor": 0.5555555555555556,
+    "offset": -17.77777777777778
+}
+```
+
+One configurable component beats a drawer of named arithmetic: millivolts to volts is
+`factor = 0.001`, and tenths of a unit is `factor = 0.1`.
+
+`event.atlas.converter.instant` is for a **resource value** that holds a date.
+`TimestampMapping.hint` already covers a timestamp, and it needs nothing deployed.
+
+### Converters on generated resources
+
+A `ReferenceMapping` generates one resource for each attribute of the referenced type, so a
+converter named there applies to all of them — rarely what you want, because a
+Fahrenheit converter would also be handed the humidity. Name the attributes in a binding:
+
+```xml
+<referencedResource>
+  <featurePath xsi:type="ecore:EReference" href="m.ecore#//Station/reading"/>
+  <bindings converterId="f2c">
+    <attributes href="m.ecore#//Reading/temperature"/>
+  </bindings>
+</referencedResource>
+```
+
+A binding with an empty `attributes` list is the default for the whole reference. The nearest
+declaration wins, as it does for `changeRule`, `deletionRule` and `unit`.
+
+## Constant values
+
+A `valueMapping` may carry a constant in its `value`. The producer answers first — a
+[function](#functions), or the feature path — and the constant answers when it yields nothing,
+because the resource declares neither, or because this payload does not carry the feature:
+
+```xml
+<resources mid="source">
+  <eType xsi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+  <valueMapping value="field-gateway"/>
+</resources>
+```
+
+The constant is read as the resource's `eType`, so `value="42"` on an `EInt` resource gives the
+integer 42. A constant that does not fit the type is dropped, and the warning names it.
+
+A converter does **not** touch a constant: it is already written in its final form. The same
+holds for a `NameMapping`'s `name` and a `TimestampMapping`'s `timestamp`.
+
+## Functions
+
+A converter changes a value. A **function** produces one: the mean of two sensors, a name built
+from several fields, anything a feature path cannot reach.
+
+A function is an OSGi whiteboard service. Register a `ValueFunction` with the service property
+`event.atlas.function.id`, and a mapping selects it by that id:
+
+```java
+@Component(property = ValueFunction.FUNCTION_ID + "=mean-temperature")
+public class MeanTemperature implements ValueFunction {
+    public Object apply(Object input) {
+        EObject reading = (EObject) input;
+        return (…);
+    }
+}
+```
+
+**What the function receives depends on the mapping:**
+
+| the mapping has | the function is handed |
+|---|---|
+| `functionId` only | the whole source EObject, and it reads what it needs |
+| `functionId` **and** a `featurePath` | the value that path produced |
+| a `featurePath` that **ends on a collection** | the whole collection, as a `List` |
+| …and a `collectionFilter` or a non-zero `collectionIndex` | the one element it selects |
+
+```xml
+<!-- a producer: it reads the source object itself -->
+<valueMapping functionId="mean-temperature"/>
+
+<!-- a transformer: it is handed reading/tempA -->
+<valueMapping functionId="double">
+  <featurePath xsi:type="ecore:EAttribute" href="m.ecore#//Reading/tempA"/>
+</valueMapping>
+```
+
+```xml
+<!-- a producer over a collection: it is handed every ObservedClass/objects element -->
+<valueMapping functionId="udp.traficam.detections">
+  <featurePath xsi:type="ecore:EReference" href="t.ecore#//ObservedClass/objects"/>
+</valueMapping>
+```
+
+A path that *passes* a collection still selects one element to carry on from, by filter or by
+index - it has to, because there is more path to walk. A path that *ends* on one is different:
+what it found is the collection, and truncating it to the first element would be an error the
+result does not show. Two consequences worth knowing:
+
+- **An explicit `collectionIndex="0"` does not select anything.** EMF cannot tell it from an
+  unset index, so use a `collectionFilter` to pick the first element beside a function. This is
+  the same rule that decides when one service block becomes one service per element.
+- **An empty collection reaches the function as an empty list**, where a plain value path would
+  simply produce nothing. For a producer, "there was nothing" is a statement: the function
+  decides whether it means an empty result or no value, and returning nothing leaves the
+  resource at the value it had.
+
+`functionId` lives on `FeatureMapping`, so it works for a `ValueMapping`, a `NameMapping` and a
+`TimestampMapping` alike. A provider id computed from several fields is a `NameMapping` with a
+`functionId` and no path.
+
+**The order is function, then converter.** A mapping may set both: the function computes the
+value and the converter post-processes it.
+
+**A function that produces nothing leaves the mapping's own fallback to answer** — a
+`NameMapping`'s literal, a `TimestampMapping`'s literal, a `ValueMapping`'s constant. This
+happens when the function returns `null`, when it throws, or when **no function is registered
+for the id**.
+
+> That last case differs from a converter on purpose. An unknown *converter* id passes the value
+> through, because an unconverted reading is still a reading. An unknown *function* id produces
+> nothing, because a function may be handed the whole source object, and there is no sensible
+> identity answer for that.
+
+> **`TimestampStrategy.FUNCTION` still does nothing.** The enum is in the metamodel and the
+> engine never reads it. A timestamp computed by a function is a `<timestamp functionId="…">`,
+> with no `strategy`.
+
+## Expressions (OCL)
+
+A function needs Java code and a deployed bundle. An **expression** needs neither. You write it
+in the mapping, in OCL, and it reads the payload.
+
+```xml
+<!-- Fahrenheit from a Celsius payload. No converter and no function. -->
+<resources mid="fahrenheit" name="fahrenheit" eType="ecore:EDataType …#//EDouble">
+  <valueMapping expression="self.temperature * 1.8 + 32"/>
+</resources>
+```
+
+Put the expression on the `valueMapping`. This is the same element that holds a `converterId` or
+a collection selection. A `ResourceMapping` has no `expression` of its own. It has no
+`featurePath` of its own either.
+
+**`self` is the payload object.** A `featurePath` starts at the same object. The expression can
+read all data in the payload. This is the purpose of an expression:
+
+| Expression | Result |
+|---|---|
+| `self.temperature * 1.8 + 32` | arithmetic on a feature |
+| `self.reports->size()` | a count; a feature path cannot give you one |
+| `self.reports->first().windSpeed` | an element, then a feature of that element |
+| `self.reports->select(r \| r.windSpeed > 10)->size()` | a count of the elements that agree with a condition |
+| `if self.battery < 10 then 'low' else 'ok' endif` | a condition |
+| `self.device.toUpperCase()` | the OCL string library |
+
+`expression` is an attribute of `FeatureMapping`. Thus you can use it in a `ValueMapping`, a
+`NameMapping` and a `TimestampMapping`. To calculate a provider id from more than one feature,
+write `<name expression="…"/>`.
+
+### The sequence of the three producers
+
+**An expression has priority over a `functionId`. Both have priority over a `featurePath`.**
+
+| The mapping has | The value comes from |
+|---|---|
+| `expression` | the expression. The engine ignores a `featurePath` in the same element. |
+| `functionId`, but no expression | the function. The function gets the value of the path, or the source object if there is no path. |
+| only `featurePath` | the path |
+
+A `converterId` then changes the value that the first producer gives. Thus an expression and a
+converter operate together.
+
+**If a producer gives no value, the engine does not use the next producer.** The literal of the
+mapping gives the value: the constant of a `ValueMapping`, the `name` of a `NameMapping`, or the
+`timestamp` of a `TimestampMapping`. If there is no literal, the resource reports no value for
+this payload. The engine never reads the feature path that is adjacent to an expression. The
+expression replaces that path.
+
+### How to deploy it
+
+The mapping engine declares the port and no more. The implementation is the bundle
+**`org.eclipse.fennec.event.atlas.mapping.ocl`**. This bundle brings the OCL engine, the parser
+and the model bundles with it. The development runtime (`launch.bndrun`) and the docker image
+contain it.
+
+**In a runtime without this bundle, each expression gives no value.** There is no error, and the
+ingest does not fail. The other parts of the mapping operate as before. The chat adapter for
+model inference has the same structure: one bundle is the only bundle that needs the large
+stack.
+
+### When an expression gives no value
+
+An expression cannot cause the failure of a payload. For each of these conditions, the
+expression gives no value, and the literal of the mapping gives the value:
+
+- **The engine cannot parse the expression.** An expression that names a feature of a different
+  type is also a parse error, because OCL is a typed language. The engine writes one log message
+  with the position of the error. Then it keeps the result, and it does not parse the same text
+  again for the same **model version**.
+
+  The model version is the fingerprint of the EPackage, which `MetadataService` gives. It is a
+  digest of the content of the model. Thus:
+
+  | You change | Result |
+  |---|---|
+  | the mapping | The text is different. The engine parses it with the next payload. |
+  | the model, and you register the package again | The fingerprint is different. The engine parses the text again with the next payload. |
+  | nothing | The engine does not parse the text again. |
+
+  Two copies of one nsURI with different content are two model versions. They do not share a
+  result. Two copies with identical content are one model version, and they share one result.
+  If a runtime has no metadata service, the key is the nsURI, and all content under that nsURI
+  shares one result.
+- **The expression gives the OCL value `invalid` or `null`.** An example is a feature that has
+  no value.
+- **The expression causes an exception.**
+
+### Two conditions for the data types
+
+- **The OCL type `Real` is a Java `Double`.** If you write `self.temperature * 1.8` for a
+  resource with the type `EInt`, the resource gets **no value**. The engine removes the value and
+  writes a log message. It does not round the value. Use `EDouble` or `EFloat`. A converter that
+  scales a value has the same condition.
+- **`tokenize` removes an empty part.** It uses `StringTokenizer`. Thus `'a//b'` gives two parts,
+  not three.
+
+### Where the engine does not read an expression
+
+`expression` is an attribute of `FeatureMapping`. Two elements look applicable, but the engine
+does not read an expression in them:
+
+- **`referencedResource` (a `ReferenceMapping`)** selects the EObject for the generated service.
+  It uses only its `featurePath` with `collectionIndex` or `collectionFilter`. An expression in
+  this element would be a more general `collectionFilter`. That is a different function, and it
+  is not available.
+- **The admin elements `latitudeRef`, `longitudeRef` and `friendlyNameFeature`**, and the other
+  `*Ref` lists, are feature paths. They are not `FeatureMapping` elements. Thus they have no
+  `expression`, no `functionId` and no `converterId`.
+
+### The available data
+
+`self` is the only variable. An expression cannot read the source of the ingest, such as the
+MQTT topic or the REST channel. If a payload must know its source, the payload model must
+contain it. `allInstances()` has no model extent, because the engine maps one payload at a time.
 
 ## Persistence rules (history control)
 
@@ -785,6 +1473,19 @@ Map<String,Object> values = mapper.mapResourceValues(sourceInstance);  // inspec
 - **Admin resource reads are incomplete** — see the note under [Admin service](#admin-service).
 - **Metadata precedence** — an explicit `unit`/`extraMetadata` on the resource overrides the
   Ecore annotation; leave them off to let model annotations flow through.
+- **A converted value needs a floating-point `eType`** — a scaling converter produces a
+  `Double`, and a resource typed `EInt` reports **nothing at all** for it. The value is dropped
+  and logged, not rounded. Declare `EDouble` or `EFloat` for anything a converter scales.
+- **`TimestampStrategy` does nothing** — the enum is in the metamodel and is never read. See
+  [Timestamps](#timestamps).
+- **An expression needs its bundle** — if you do not deploy `…event.atlas.mapping.ocl`, each
+  `expression` gives no value, and there is no error message. See
+  [Expressions (OCL)](#expressions-ocl).
+- **The engine does not parse a bad expression again for the same model version** — it keeps
+  the text with the fingerprint of the EPackage. A correction of the mapping or a new version
+  of the model gives a new key. A restart is not necessary for either.
+- **An unknown `functionId` produces no value, an unknown `converterId` passes the value
+  through** — see [Functions](#functions) for why they differ.
 
 ## Reference: metamodel at a glance
 
@@ -792,13 +1493,14 @@ Map<String,Object> values = mapper.mapResourceValues(sourceInstance);  // inspec
 |---|---|
 | `ProviderMapping` | `mid`, `providerClasses`, `providerTimestamp`, `name`, `timestamp`, `services`, `admin`, `profile` |
 | `ServiceMapping` | `mid`, `name`, `timestamp`, `resources`, `referencedResource` |
-| `ResourceMapping` | `mid`, `name`, `unit`, `eType`, `valueFeature`, `unitFeature`, `timestamp`, `extraMetadata`, `defaultValueLiteral`, `changeRule`, `deletionRule` |
+| `ResourceMapping` | `mid`, `name`, `unit`, `eType`, `valueFeature`, `valueMapping`, `unitFeature`, `timestamp`, `extraMetadata`, `defaultValueLiteral`, `changeRule`, `deletionRule` |
 | `AdminMapping` | `friendlyName`/`friendlyNameFeature`, `latitude`/`latitudeRef` (+ longitude, elevation), `providerPackage` |
-| `NameMapping` | `name`, `featurePath`, `collectionIndex`, `collectionFilter` |
-| `TimestampMapping` | `strategy` (`NOW`/`FEATURE`/`FUNCTION`), `hint`, `timestamp`, `featurePath` |
+| `FeatureMapping` (abstract) | `featurePath`, `collectionIndex`, `collectionFilter`, `expression` (OCL), `functionId`, `converterId` |
+| `NameMapping` | the above + `name` |
+| `ValueMapping` | the above + `value` (a constant) |
+| `TimestampMapping` | the above + `hint`, `timestamp`, `strategy` (not read) |
 | `ReferenceMapping` | `featurePath`, `targetEClass`, `filter`, `exclude`, `referenceMappings`, `collectionIndex`, `collectionFilter`, `bindings` |
-| `ReferenceResourceBinding` | `attributes` (empty = all), `changeRule`, `deletionRule`, `unit` |
-| `FeatureMapping` (base) | `functionId`, `featurePath`, `collectionIndex`, `collectionFilter` |
+| `ReferenceResourceBinding` | `attributes` (empty = all), `changeRule`, `deletionRule`, `unit`, `converterId` |
 | `MappingProfile` | `profileId`, `name`, `version`, `providerStrategy`, `provider` |
 | `ProfileProvider` / `ProfileService` / `ProfileResource` / `ProfileAdmin` | `*Id`, `required`, `expectedType`, `expectedUnit`, `requiresLocation`, `requiresFriendlyName` |
 | `PersistenceRuleRegistry` | `changeRules` (containment), `deletionRules` (containment) |

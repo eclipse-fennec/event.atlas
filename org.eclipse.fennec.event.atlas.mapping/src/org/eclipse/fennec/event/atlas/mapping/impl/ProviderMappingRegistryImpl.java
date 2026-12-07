@@ -26,9 +26,9 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.stream.Collectors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EClass;
@@ -45,7 +45,10 @@ import org.eclipse.fennec.event.atlas.mapping.ChangeRuleFilter;
 import org.eclipse.fennec.event.atlas.mapping.MappingProfileRegistry;
 import org.eclipse.fennec.event.atlas.mapping.ProviderMappingRegistry;
 import org.eclipse.fennec.event.atlas.model.mapping.MappingProfile;
+import org.eclipse.fennec.event.atlas.model.mapping.MappingSelector;
 import org.eclipse.fennec.event.atlas.model.mapping.ProviderMapping;
+import org.eclipse.fennec.event.atlas.model.mapping.ResourceMapping;
+import org.eclipse.fennec.event.atlas.model.mapping.ServiceMapping;
 import org.eclipse.sensinact.core.command.GatewayThread;
 import org.eclipse.sensinact.core.emf.command.AbstractSensinactEMFCommand;
 import org.eclipse.sensinact.core.emf.model.SensinactEMFModelManager;
@@ -61,6 +64,8 @@ import org.osgi.service.component.annotations.ReferencePolicy;
 import org.osgi.service.component.annotations.ReferencePolicyOption;
 import org.osgi.util.promise.Promise;
 import org.osgi.util.promise.PromiseFactory;
+
+import io.cloudevents.model.ce.CloudEventsPackage;
 
 /**
  * Collects {@link ProviderMapping}s from the named EObject registry
@@ -269,8 +274,10 @@ public class ProviderMappingRegistryImpl implements ProviderMappingRegistry, EOb
 		if (!unknownAdminResources.isEmpty()) {
 			if (!quiet) {
 				logger.severe(String.format("ProviderMapping '%s' (%s) maps admin resource(s) %s the admin service "
-						+ "does not have (it has %s) - skipping", entry.key(), mapping.getMid(), unknownAdminResources,
-						adminResourceNames()));
+						+ "does not have (it has %s) - skipping.%s", entry.key(), mapping.getMid(),
+						unknownAdminResources, adminResourceNames(),
+						mapping.getAdmin() != null && mapping.getAdmin().isExtendAdmin() ? ""
+								: " Set extendAdmin on the admin mapping to have them carried by an Admin subclass."));
 			}
 			return Optional.empty();
 		}
@@ -286,6 +293,45 @@ public class ProviderMappingRegistryImpl implements ProviderMappingRegistry, EOb
 			}
 			return Optional.empty();
 		}
+		List<String> unresolvedServiceClasses = unresolvedServiceEClasses(mapping);
+		if (!unresolvedServiceClasses.isEmpty()) {
+			if (!quiet) {
+				defer(entry, report, String.format("the EClass of service(s) %s is not resolvable yet - is that "
+						+ "model deployed?", unresolvedServiceClasses));
+			}
+			return Optional.empty();
+		}
+		List<String> unresolvedReferences = unresolvedReferences(mapping);
+		if (!unresolvedReferences.isEmpty()) {
+			if (!quiet) {
+				defer(entry, report, String.format("it points at %s, which is not resolvable yet - is that model "
+						+ "deployed?", unresolvedReferences));
+			}
+			return Optional.empty();
+		}
+		String refusedSelector = refusedSelector(mapping);
+		if (refusedSelector != null) {
+			if (!quiet) {
+				logger.severe(String.format("ProviderMapping '%s' (%s) has an unusable selector - skipping: %s",
+						entry.key(), mapping.getMid(), refusedSelector));
+			}
+			return Optional.empty();
+		}
+		if (!quiet && isEnvelopeRooted(mapping) && mapping.getSelector() == null) {
+			logger.warning(String.format(
+					"ProviderMapping '%s' (%s) is rooted at the envelope and carries no selector, so it claims "
+							+ "every message in this runtime, of every model. Add a selector naming the sources, "
+							+ "the type or the dataschema it is for.",
+					entry.key(), mapping.getMid()));
+		}
+		List<String> refusedServices = refusedTypedServices(mapping);
+		if (!refusedServices.isEmpty()) {
+			if (!quiet) {
+				logger.severe(String.format("ProviderMapping '%s' (%s) - skipping: %s", entry.key(),
+						mapping.getMid(), String.join("; ", refusedServices)));
+			}
+			return Optional.empty();
+		}
 		if (!resolveProfile(mapping, !report)) {
 			if (!quiet) {
 				defer(entry, report, "its profile is neither reachable as a document nor registered yet");
@@ -298,14 +344,64 @@ public class ProviderMappingRegistryImpl implements ProviderMappingRegistry, EOb
 		return Optional.of(mapping);
 	}
 
-	/** The mids under {@code <admin>} that are not a resource of sensiNact's admin service. */
+	/**
+	 * Whether this mapping declares the <em>envelope</em> as its root rather than a payload.
+	 * <p>
+	 * A mapping says which it is with {@code providerClasses}: a domain EClass roots it at the
+	 * payload, {@code ce::CloudEvent} roots it at the envelope. Compared by nsURI and name
+	 * rather than by EClass identity, because the question here is what the author wrote - a
+	 * mapping whose CloudEvent resolved to another copy of the package is envelope-rooted too,
+	 * even though the push-time lookup, which keys on identity, would then miss it.
+	 */
+	static boolean isEnvelopeRooted(ProviderMapping mapping) {
+		return mapping.getProviderClasses().stream().filter(eClass -> !eClass.eIsProxy())
+				.anyMatch(eClass -> eClass.getEPackage() != null
+						&& CloudEventsPackage.eNS_URI.equals(eClass.getEPackage().getNsURI())
+						&& CloudEventsPackage.Literals.CLOUD_EVENT.getName().equals(eClass.getName()));
+	}
+
+	/**
+	 * Why this mapping's selector cannot be used, or <code>null</code> if it can.
+	 * <p>
+	 * Refused rather than ignored, and refused for the whole mapping: a selector that does not
+	 * compile selects nothing, so keeping the mapping would leave it registered and silently
+	 * out of service - the failure mode a selector exists to prevent. A mapping without a
+	 * selector is always fine; it matches every message of its EClass, deliberately.
+	 */
+	static String refusedSelector(ProviderMapping mapping) {
+		MappingSelector selector = mapping.getSelector();
+		if (selector == null) {
+			return null;
+		}
+		try {
+			CompiledSelector.compile(selector);
+			return null;
+		} catch (IllegalArgumentException e) {
+			return e.getMessage();
+		}
+	}
+
+	/**
+	 * The mids under {@code <admin>} that cannot become a resource of the admin service.
+	 * <p>
+	 * Without {@code extendAdmin} that is every mid sensiNact's admin does not already have,
+	 * because the admin's resources are fixed. With it, the engine builds an {@code Admin}
+	 * subclass carrying them, so the only refusals left are a missing mid and one that names a
+	 * feature {@code Admin} already has which is no resource - {@code metadata}, inherited from
+	 * {@code Service} as a reference and filtered out of every resource listing. Declaring an
+	 * attribute of that name on a subclass would shadow it.
+	 */
 	static List<String> unknownAdminResources(ProviderMapping mapping) {
 		if (mapping.getAdmin() == null) {
 			return List.of();
 		}
 		List<String> known = adminResourceNames();
+		boolean extend = mapping.getAdmin().isExtendAdmin();
 		return mapping.getAdmin().getResources().stream().map(r -> r.getMid())
-				.filter(mid -> mid == null || !known.contains(mid)).toList();
+				.filter(mid -> mid == null || !known.contains(mid))
+				.filter(mid -> !extend || mid == null
+						|| ProviderPackage.Literals.ADMIN.getEStructuralFeature(mid) != null)
+				.toList();
 	}
 
 	/**
@@ -317,6 +413,46 @@ public class ProviderMappingRegistryImpl implements ProviderMappingRegistry, EOb
 	 */
 	static List<String> adminResourceNames() {
 		return ProviderPackage.Literals.ADMIN.getEAllAttributes().stream().map(a -> a.getName()).toList();
+	}
+
+	/** The mids of the services whose {@code serviceEClass} is still an unresolved proxy. */
+	static List<String> unresolvedServiceEClasses(ProviderMapping mapping) {
+		return mapping.getServices().stream()
+				.filter(service -> service.getServiceEClass() != null && service.getServiceEClass().eIsProxy())
+				.map(ServiceMapping::getMid).toList();
+	}
+
+	/**
+	 * What is wrong with the mapping's typed services, one message each.
+	 * <p>
+	 * A service that names an EClass gets exactly the resources that EClass declares, because
+	 * the twin builds it from the EClass. A resource mapping whose mid is no feature of it is
+	 * therefore refused rather than left to fail per payload - adding the feature to the EClass
+	 * would be the one operation that breaks a generated EClass for the whole runtime.
+	 * <p>
+	 * A {@code referencedResource} is not refused: it is also the path that selects the
+	 * service's source element, which is how one block becomes one service per element. What it
+	 * <em>generates</em> is pruned at registration instead, by
+	 * {@code ProviderModelSensinactMapper}.
+	 */
+	static List<String> refusedTypedServices(ProviderMapping mapping) {
+		List<String> refusals = new ArrayList<>();
+		for (ServiceMapping service : mapping.getServices()) {
+			EClass serviceEClass = service.getServiceEClass();
+			if (serviceEClass == null) {
+				continue;
+			}
+			List<String> unknown = service.getResources().stream().map(ResourceMapping::getMid)
+					.filter(mid -> mid == null || serviceEClass.getEStructuralFeature(mid) == null
+							|| ProviderPackage.Literals.SERVICE__METADATA.getName().equals(mid))
+					.toList();
+			if (!unknown.isEmpty()) {
+				refusals.add(String.format("service '%s' maps resource(s) %s that %s does not declare (it has %s)",
+						service.getMid(), unknown, serviceEClass.getName(),
+						serviceEClass.getEAllAttributes().stream().map(a -> a.getName()).toList()));
+			}
+		}
+		return refusals;
 	}
 
 	/**
@@ -415,7 +551,51 @@ public class ProviderMappingRegistryImpl implements ProviderMappingRegistry, EOb
 		return eClass.getEStructuralFeature(path[1]);
 	}
 
-	private static String proxyUriOf(EClass proxy) {
+	/**
+	 * The proxies left anywhere in the mapping tree once the resolvable ones have been
+	 * replaced: the models a feature path, a target EClass or a metadata path names and this
+	 * runtime does not have yet.
+	 * <p>
+	 * The provider classes and the service EClasses are checked before this and report
+	 * themselves; the profile is checked after and is no model, so it is skipped here. What is
+	 * left is mostly feature paths, which used to reach the mapper unchecked - where the last
+	 * feature of a path has no type to read, and a missing model became a NullPointerException
+	 * rather than something a deployer can act on.
+	 * @param mapping the mapping, after {@link #resolveAgainstBoundPackages(ProviderMapping)}
+	 * @return the proxy URIs, in encounter order, empty where everything resolves
+	 */
+	private List<String> unresolvedReferences(ProviderMapping mapping) {
+		List<String> unresolved = new ArrayList<>();
+		Iterator<EObject> objects = EcoreUtil.getAllContents(List.of(mapping), false);
+		while (objects.hasNext()) {
+			EObject object = objects.next();
+			for (EReference reference : object.eClass().getEAllReferences()) {
+				if (reference.isContainment() || reference.isDerived() || !object.eIsSet(reference)) {
+					continue;
+				}
+				// Read resolving: what is still a proxy here is what the mapper would fail on.
+				Object value = object.eGet(reference, true);
+				if (reference.isMany()) {
+					((List<?>) value).forEach(element -> collectProxy(element, unresolved));
+				} else {
+					collectProxy(value, unresolved);
+				}
+			}
+		}
+		return unresolved;
+	}
+
+	private static void collectProxy(Object value, List<String> unresolved) {
+		if (value instanceof MappingProfile || !(value instanceof EObject object) || !object.eIsProxy()) {
+			return;
+		}
+		String proxyUri = proxyUriOf(object);
+		if (!unresolved.contains(proxyUri)) {
+			unresolved.add(proxyUri);
+		}
+	}
+
+	private static String proxyUriOf(EObject proxy) {
 		URI proxyUri = ((InternalEObject) proxy).eProxyURI();
 		return proxyUri == null ? proxy.toString() : proxyUri.toString();
 	}
@@ -494,6 +674,15 @@ public class ProviderMappingRegistryImpl implements ProviderMappingRegistry, EOb
 	 */
 	@Override
 	public void registerModelMapping(ProviderMapping mapping) {
+		// The registry sources are filtered by validMapping before they get here; this is the
+		// programmatic caller, which has no entry to name and would otherwise register a
+		// mapping that can never select anything.
+		String refusedSelector = refusedSelector(mapping);
+		if (refusedSelector != null) {
+			logger.severe(String.format("ProviderMapping '%s' has an unusable selector - not registered: %s",
+					mapping.getMid(), refusedSelector));
+			return;
+		}
 		mapping.getProviderClasses().forEach(ec->{
 			logger.info(String.format("Registering provider mapping for '%s' into registry", mapping.getMid()));
 			registry.computeIfAbsent(ec, e->new ArrayList<>()).add(mapping);

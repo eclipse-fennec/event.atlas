@@ -15,6 +15,7 @@ package org.eclipse.fennec.event.atlas.mapping;
 
 import org.eclipse.fennec.event.atlas.mapping.impl.ValueMapperImpl;
 import org.eclipse.fennec.event.atlas.model.mapping.ProviderMapping;
+import org.eclipse.sensinact.core.model.SensinactModelManager;
 import org.eclipse.sensinact.core.twin.SensinactDigitalTwin;
 
 /**
@@ -52,5 +53,89 @@ public class ValueMapperFactory {
     public static ValueMapper createValueMapper(SensinactDigitalTwin twin, ProviderMapping mapping,
             ChangeRuleFilter changeRuleFilter) {
         return new ValueMapperImpl(twin, mapping, changeRuleFilter);
+    }
+
+    /**
+     * Creates a value mapper that applies the resources' change rules and the converters their
+     * value mappings name.
+     *
+     * @param twin the digital twin to update
+     * @param mapping the provider mapping to apply
+     * @param changeRuleFilter decides per resource whether a mapped value is pushed, or
+     *        <code>null</code> to push every value
+     * @param converterRegistry applies the converter a value mapping names, or
+     *        <code>null</code> to push every value unconverted
+     * @return a new value mapper
+     */
+    public static ValueMapper createValueMapper(SensinactDigitalTwin twin, ProviderMapping mapping,
+            ChangeRuleFilter changeRuleFilter, ValueConverterRegistry converterRegistry) {
+        return new ValueMapperImpl(twin, mapping, changeRuleFilter, converterRegistry);
+    }
+
+    /**
+     * Creates a value mapper with every extension point wired in.
+     *
+     * @param twin the digital twin to update
+     * @param mapping the provider mapping to apply
+     * @param changeRuleFilter decides per resource whether a mapped value is pushed, or
+     *        <code>null</code> to push every value
+     * @param converterRegistry applies the converter a mapping names, or <code>null</code> to
+     *        push every value unconverted
+     * @param functionRegistry applies the function a mapping names, or <code>null</code> to
+     *        leave every functionId unread
+     * @return a new value mapper
+     */
+    public static ValueMapper createValueMapper(SensinactDigitalTwin twin, ProviderMapping mapping,
+            ChangeRuleFilter changeRuleFilter, ValueConverterRegistry converterRegistry,
+            ValueFunctionRegistry functionRegistry) {
+        return new ValueMapperImpl(twin, mapping, changeRuleFilter, converterRegistry, functionRegistry);
+    }
+
+    /**
+     * Creates a value mapper with every extension point wired in, expressions included.
+     *
+     * @param twin the digital twin to update
+     * @param mapping the provider mapping to apply
+     * @param changeRuleFilter decides per resource whether a mapped value is pushed, or
+     *        <code>null</code> to push every value
+     * @param converterRegistry applies the converter a mapping names, or <code>null</code> to
+     *        push every value unconverted
+     * @param functionRegistry applies the function a mapping names, or <code>null</code> to
+     *        leave every functionId unread
+     * @param expressionEvaluator evaluates the expression a mapping carries, or
+     *        <code>null</code> to leave every expression unread
+     * @return a new value mapper
+     */
+    public static ValueMapper createValueMapper(SensinactDigitalTwin twin, ProviderMapping mapping,
+            ChangeRuleFilter changeRuleFilter, ValueConverterRegistry converterRegistry,
+            ValueFunctionRegistry functionRegistry, ExpressionEvaluator expressionEvaluator) {
+        return new ValueMapperImpl(twin, mapping, changeRuleFilter, converterRegistry, functionRegistry,
+                expressionEvaluator);
+    }
+
+    /**
+     * Creates a mapper that may also extend the twin model.
+     * <p>
+     * A service whose name its payload decides does not exist before that payload arrives, so
+     * the model has to grow at push time. Every other mapper here leaves the model as
+     * registration built it, which is what a caller holding no model manager - a test driving
+     * the twin directly - still gets.
+     *
+     * @param twin The SensiNact digital twin to update with mapped values
+     * @param modelManager Lets a payload-named service be created on the provider's model
+     * @param mapping The ProviderMapping configuration defining the transformation rules
+     * @param changeRuleFilter Decides per resource whether a mapped value is pushed, or
+     *        <code>null</code> to push every value
+     * @param converterRegistry Applies the converter a mapping names, or <code>null</code>
+     * @param functionRegistry Applies the function a mapping names, or <code>null</code>
+     * @param expressionEvaluator Evaluates the expression a mapping carries, or
+     *        <code>null</code>
+     * @return the mapper, never <code>null</code>
+     */
+    public static ValueMapper createValueMapper(SensinactDigitalTwin twin, SensinactModelManager modelManager,
+            ProviderMapping mapping, ChangeRuleFilter changeRuleFilter, ValueConverterRegistry converterRegistry,
+            ValueFunctionRegistry functionRegistry, ExpressionEvaluator expressionEvaluator) {
+        return new ValueMapperImpl(twin, modelManager, mapping, changeRuleFilter, converterRegistry,
+                functionRegistry, expressionEvaluator);
     }
 }

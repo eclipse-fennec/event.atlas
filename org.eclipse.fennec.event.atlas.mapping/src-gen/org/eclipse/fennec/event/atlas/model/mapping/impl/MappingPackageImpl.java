@@ -38,6 +38,7 @@ import org.eclipse.fennec.event.atlas.model.mapping.Mapping;
 import org.eclipse.fennec.event.atlas.model.mapping.MappingFactory;
 import org.eclipse.fennec.event.atlas.model.mapping.MappingPackage;
 import org.eclipse.fennec.event.atlas.model.mapping.MappingProfile;
+import org.eclipse.fennec.event.atlas.model.mapping.MappingSelector;
 import org.eclipse.fennec.event.atlas.model.mapping.MetadataMapping;
 import org.eclipse.fennec.event.atlas.model.mapping.NameMapping;
 import org.eclipse.fennec.event.atlas.model.mapping.PercentageChangeRule;
@@ -246,6 +247,13 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 	 * @generated
 	 */
 	private EClass referenceResourceBindingEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass mappingSelectorEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -672,6 +680,16 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 	 * @generated
 	 */
 	@Override
+	public EReference getProviderMapping_Selector() {
+		return (EReference)providerMappingEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getServiceMapping() {
 		return serviceMappingEClass;
 	}
@@ -704,6 +722,16 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 	@Override
 	public EReference getServiceMapping_TemporaryResources() {
 		return (EReference)serviceMappingEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getServiceMapping_ServiceEClass() {
+		return (EReference)serviceMappingEClass.getEStructuralFeatures().get(3);
 	}
 
 	/**
@@ -782,7 +810,7 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getResourceMapping_DescriptionMapping() {
+	public EReference getResourceMapping_Metadata() {
 		return (EReference)resourceMappingEClass.getEStructuralFeatures().get(6);
 	}
 
@@ -792,7 +820,7 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getResourceMapping_ChangeRule() {
+	public EReference getResourceMapping_DescriptionMapping() {
 		return (EReference)resourceMappingEClass.getEStructuralFeatures().get(7);
 	}
 
@@ -802,8 +830,28 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getResourceMapping_DeletionRule() {
+	public EReference getResourceMapping_ChangeRule() {
 		return (EReference)resourceMappingEClass.getEStructuralFeatures().get(8);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getResourceMapping_DeletionRule() {
+		return (EReference)resourceMappingEClass.getEStructuralFeatures().get(9);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getResourceMapping_ValueMapping() {
+		return (EReference)resourceMappingEClass.getEStructuralFeatures().get(10);
 	}
 
 	/**
@@ -922,8 +970,68 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 	 * @generated
 	 */
 	@Override
+	public EReference getAdminMapping_FriendlyNameMapping() {
+		return (EReference)adminMappingEClass.getEStructuralFeatures().get(9);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getAdminMapping_LatitudeMapping() {
+		return (EReference)adminMappingEClass.getEStructuralFeatures().get(10);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getAdminMapping_LongitudeMapping() {
+		return (EReference)adminMappingEClass.getEStructuralFeatures().get(11);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getAdminMapping_ElevationMapping() {
+		return (EReference)adminMappingEClass.getEStructuralFeatures().get(12);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getAdminMapping_ExtendAdmin() {
+		return (EAttribute)adminMappingEClass.getEStructuralFeatures().get(13);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getMetadataMapping() {
 		return metadataMappingEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getMetadataMapping_Key() {
+		return (EAttribute)metadataMappingEClass.getEStructuralFeatures().get(0);
 	}
 
 	/**
@@ -1044,6 +1152,26 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 	@Override
 	public EAttribute getFeatureMapping_CollectionFilter() {
 		return (EAttribute)featureMappingEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFeatureMapping_ConverterId() {
+		return (EAttribute)featureMappingEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFeatureMapping_Expression() {
+		return (EAttribute)featureMappingEClass.getEStructuralFeatures().get(5);
 	}
 
 	/**
@@ -1502,6 +1630,66 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 	 * @generated
 	 */
 	@Override
+	public EAttribute getReferenceResourceBinding_ConverterId() {
+		return (EAttribute)referenceResourceBindingEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getMappingSelector() {
+		return mappingSelectorEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getMappingSelector_Source() {
+		return (EAttribute)mappingSelectorEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getMappingSelector_SourceExcludes() {
+		return (EAttribute)mappingSelectorEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getMappingSelector_Type() {
+		return (EAttribute)mappingSelectorEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getMappingSelector_Dataschema() {
+		return (EAttribute)mappingSelectorEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EEnum getTimestampStrategy() {
 		return timestampStrategyEEnum;
 	}
@@ -1631,11 +1819,13 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 		createEReference(providerMappingEClass, PROVIDER_MAPPING__ADMIN);
 		createEAttribute(providerMappingEClass, PROVIDER_MAPPING__PROVIDER_TIMESTAMP);
 		createEReference(providerMappingEClass, PROVIDER_MAPPING__PROFILE);
+		createEReference(providerMappingEClass, PROVIDER_MAPPING__SELECTOR);
 
 		serviceMappingEClass = createEClass(SERVICE_MAPPING);
 		createEReference(serviceMappingEClass, SERVICE_MAPPING__RESOURCES);
 		createEReference(serviceMappingEClass, SERVICE_MAPPING__REFERENCED_RESOURCE);
 		createEReference(serviceMappingEClass, SERVICE_MAPPING__TEMPORARY_RESOURCES);
+		createEReference(serviceMappingEClass, SERVICE_MAPPING__SERVICE_ECLASS);
 
 		resourceMappingEClass = createEClass(RESOURCE_MAPPING);
 		createEAttribute(resourceMappingEClass, RESOURCE_MAPPING__UNIT);
@@ -1644,9 +1834,11 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 		createEReference(resourceMappingEClass, RESOURCE_MAPPING__TIMESTAMP);
 		createEAttribute(resourceMappingEClass, RESOURCE_MAPPING__MID);
 		createEReference(resourceMappingEClass, RESOURCE_MAPPING__EXTRA_METADATA);
+		createEReference(resourceMappingEClass, RESOURCE_MAPPING__METADATA);
 		createEReference(resourceMappingEClass, RESOURCE_MAPPING__DESCRIPTION_MAPPING);
 		createEReference(resourceMappingEClass, RESOURCE_MAPPING__CHANGE_RULE);
 		createEReference(resourceMappingEClass, RESOURCE_MAPPING__DELETION_RULE);
+		createEReference(resourceMappingEClass, RESOURCE_MAPPING__VALUE_MAPPING);
 		createEOperation(resourceMappingEClass, RESOURCE_MAPPING___MAP_UNIT__EOBJECT_FUNCTION);
 
 		adminMappingEClass = createEClass(ADMIN_MAPPING);
@@ -1659,8 +1851,14 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 		createEReference(adminMappingEClass, ADMIN_MAPPING__LATITUDE_REF);
 		createEReference(adminMappingEClass, ADMIN_MAPPING__LONGITUDE_REF);
 		createEReference(adminMappingEClass, ADMIN_MAPPING__ELEVATION_REF);
+		createEReference(adminMappingEClass, ADMIN_MAPPING__FRIENDLY_NAME_MAPPING);
+		createEReference(adminMappingEClass, ADMIN_MAPPING__LATITUDE_MAPPING);
+		createEReference(adminMappingEClass, ADMIN_MAPPING__LONGITUDE_MAPPING);
+		createEReference(adminMappingEClass, ADMIN_MAPPING__ELEVATION_MAPPING);
+		createEAttribute(adminMappingEClass, ADMIN_MAPPING__EXTEND_ADMIN);
 
 		metadataMappingEClass = createEClass(METADATA_MAPPING);
+		createEAttribute(metadataMappingEClass, METADATA_MAPPING__KEY);
 
 		mappingEClass = createEClass(MAPPING);
 		createEAttribute(mappingEClass, MAPPING__MID);
@@ -1675,6 +1873,8 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 		createEReference(featureMappingEClass, FEATURE_MAPPING__FEATURE_PATH);
 		createEAttribute(featureMappingEClass, FEATURE_MAPPING__COLLECTION_INDEX);
 		createEAttribute(featureMappingEClass, FEATURE_MAPPING__COLLECTION_FILTER);
+		createEAttribute(featureMappingEClass, FEATURE_MAPPING__CONVERTER_ID);
+		createEAttribute(featureMappingEClass, FEATURE_MAPPING__EXPRESSION);
 
 		timestampMappingEClass = createEClass(TIMESTAMP_MAPPING);
 		createEAttribute(timestampMappingEClass, TIMESTAMP_MAPPING__STRATEGY);
@@ -1734,6 +1934,13 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 		createEReference(referenceResourceBindingEClass, REFERENCE_RESOURCE_BINDING__CHANGE_RULE);
 		createEReference(referenceResourceBindingEClass, REFERENCE_RESOURCE_BINDING__DELETION_RULE);
 		createEAttribute(referenceResourceBindingEClass, REFERENCE_RESOURCE_BINDING__UNIT);
+		createEAttribute(referenceResourceBindingEClass, REFERENCE_RESOURCE_BINDING__CONVERTER_ID);
+
+		mappingSelectorEClass = createEClass(MAPPING_SELECTOR);
+		createEAttribute(mappingSelectorEClass, MAPPING_SELECTOR__SOURCE);
+		createEAttribute(mappingSelectorEClass, MAPPING_SELECTOR__SOURCE_EXCLUDES);
+		createEAttribute(mappingSelectorEClass, MAPPING_SELECTOR__TYPE);
+		createEAttribute(mappingSelectorEClass, MAPPING_SELECTOR__DATASCHEMA);
 
 		// Create enums
 		timestampStrategyEEnum = createEEnum(TIMESTAMP_STRATEGY);
@@ -1780,6 +1987,7 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 		serviceMappingEClass.getESuperTypes().add(this.getMapping());
 		resourceMappingEClass.getESuperTypes().add(ecorePackage.getEAttribute());
 		adminMappingEClass.getESuperTypes().add(this.getServiceMapping());
+		metadataMappingEClass.getESuperTypes().add(this.getFeatureMapping());
 		timestampMappingEClass.getESuperTypes().add(this.getFeatureMapping());
 		nameMappingEClass.getESuperTypes().add(this.getFeatureMapping());
 		valueMappingEClass.getESuperTypes().add(this.getFeatureMapping());
@@ -1828,11 +2036,13 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 		initEReference(getProviderMapping_Admin(), this.getAdminMapping(), null, "admin", null, 0, 1, ProviderMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getProviderMapping_ProviderTimestamp(), ecorePackage.getEBoolean(), "providerTimestamp", "false", 0, 1, ProviderMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getProviderMapping_Profile(), this.getMappingProfile(), null, "profile", null, 0, 1, ProviderMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getProviderMapping_Selector(), this.getMappingSelector(), null, "selector", null, 0, 1, ProviderMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(serviceMappingEClass, ServiceMapping.class, "ServiceMapping", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getServiceMapping_Resources(), this.getResourceMapping(), null, "resources", null, 0, -1, ServiceMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getServiceMapping_ReferencedResource(), this.getReferenceMapping(), null, "referencedResource", null, 0, 1, ServiceMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getServiceMapping_TemporaryResources(), this.getResourceMapping(), null, "temporaryResources", null, 0, -1, ServiceMapping.class, IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getServiceMapping_ServiceEClass(), ecorePackage.getEClass(), null, "serviceEClass", null, 0, 1, ServiceMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(resourceMappingEClass, ResourceMapping.class, "ResourceMapping", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getResourceMapping_Unit(), ecorePackage.getEString(), "unit", null, 0, 1, ResourceMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -1841,9 +2051,11 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 		initEReference(getResourceMapping_Timestamp(), this.getTimestampMapping(), null, "timestamp", null, 1, 1, ResourceMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getResourceMapping_Mid(), ecorePackage.getEString(), "mid", null, 1, 1, ResourceMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getResourceMapping_ExtraMetadata(), this.getStringToStringMap(), null, "extraMetadata", null, 0, -1, ResourceMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getResourceMapping_Metadata(), this.getMetadataMapping(), null, "metadata", null, 0, -1, ResourceMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getResourceMapping_DescriptionMapping(), this.getNameMapping(), null, "descriptionMapping", null, 0, 1, ResourceMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
 		initEReference(getResourceMapping_ChangeRule(), this.getChangeRule(), null, "changeRule", null, 0, 1, ResourceMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getResourceMapping_DeletionRule(), this.getDeletionRule(), null, "deletionRule", null, 0, 1, ResourceMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getResourceMapping_ValueMapping(), this.getValueMapping(), null, "valueMapping", null, 0, 1, ResourceMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		EOperation op = initEOperation(getResourceMapping__MapUnit__EObject_Function(), null, "mapUnit", 0, 1, IS_UNIQUE, IS_ORDERED);
 		addEParameter(op, ecorePackage.getEObject(), "eobject", 1, 1, IS_UNIQUE, IS_ORDERED);
@@ -1859,8 +2071,14 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 		initEReference(getAdminMapping_LatitudeRef(), ecorePackage.getEStructuralFeature(), null, "latitudeRef", null, 0, -1, AdminMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getAdminMapping_LongitudeRef(), ecorePackage.getEStructuralFeature(), null, "longitudeRef", null, 0, -1, AdminMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getAdminMapping_ElevationRef(), ecorePackage.getEStructuralFeature(), null, "elevationRef", null, 0, -1, AdminMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getAdminMapping_FriendlyNameMapping(), this.getFeatureMapping(), null, "friendlyNameMapping", null, 0, 1, AdminMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getAdminMapping_LatitudeMapping(), this.getFeatureMapping(), null, "latitudeMapping", null, 0, 1, AdminMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getAdminMapping_LongitudeMapping(), this.getFeatureMapping(), null, "longitudeMapping", null, 0, 1, AdminMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getAdminMapping_ElevationMapping(), this.getFeatureMapping(), null, "elevationMapping", null, 0, 1, AdminMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getAdminMapping_ExtendAdmin(), ecorePackage.getEBoolean(), "extendAdmin", "false", 0, 1, AdminMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(metadataMappingEClass, MetadataMapping.class, "MetadataMapping", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getMetadataMapping_Key(), ecorePackage.getEString(), "key", null, 1, 1, MetadataMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(mappingEClass, Mapping.class, "Mapping", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getMapping_Mid(), ecorePackage.getEString(), "mid", null, 1, 1, Mapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -1881,6 +2099,8 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 		initEReference(getFeatureMapping_FeaturePath(), ecorePackage.getEStructuralFeature(), null, "featurePath", null, 0, -1, FeatureMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getFeatureMapping_CollectionIndex(), ecorePackage.getEInt(), "collectionIndex", "0", 0, 1, FeatureMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getFeatureMapping_CollectionFilter(), ecorePackage.getEString(), "collectionFilter", null, 0, 1, FeatureMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFeatureMapping_ConverterId(), ecorePackage.getEString(), "converterId", null, 0, 1, FeatureMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFeatureMapping_Expression(), ecorePackage.getEString(), "expression", null, 0, 1, FeatureMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(timestampMappingEClass, TimestampMapping.class, "TimestampMapping", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getTimestampMapping_Strategy(), this.getTimestampStrategy(), "strategy", null, 0, 1, TimestampMapping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -1940,6 +2160,13 @@ public class MappingPackageImpl extends EPackageImpl implements MappingPackage {
 		initEReference(getReferenceResourceBinding_ChangeRule(), this.getChangeRule(), null, "changeRule", null, 0, 1, ReferenceResourceBinding.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getReferenceResourceBinding_DeletionRule(), this.getDeletionRule(), null, "deletionRule", null, 0, 1, ReferenceResourceBinding.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getReferenceResourceBinding_Unit(), ecorePackage.getEString(), "unit", null, 0, 1, ReferenceResourceBinding.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getReferenceResourceBinding_ConverterId(), ecorePackage.getEString(), "converterId", null, 0, 1, ReferenceResourceBinding.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(mappingSelectorEClass, MappingSelector.class, "MappingSelector", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getMappingSelector_Source(), ecorePackage.getEString(), "source", null, 0, -1, MappingSelector.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getMappingSelector_SourceExcludes(), ecorePackage.getEString(), "sourceExcludes", null, 0, -1, MappingSelector.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getMappingSelector_Type(), ecorePackage.getEString(), "type", null, 0, 1, MappingSelector.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getMappingSelector_Dataschema(), ecorePackage.getEString(), "dataschema", null, 0, 1, MappingSelector.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		// Initialize enums and add enum literals
 		initEEnum(timestampStrategyEEnum, TimestampStrategy.class, "TimestampStrategy");

@@ -34,6 +34,7 @@ import org.eclipse.emf.ecore.InternalEObject;
 import org.eclipse.emf.ecore.impl.EAttributeImpl;
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
 
+import org.eclipse.emf.ecore.util.EObjectContainmentEList;
 import org.eclipse.emf.ecore.util.EObjectResolvingEList;
 import org.eclipse.emf.ecore.util.EcoreEMap;
 import org.eclipse.emf.ecore.util.InternalEList;
@@ -41,9 +42,11 @@ import org.eclipse.emf.ecore.util.InternalEList;
 import org.eclipse.fennec.event.atlas.model.mapping.ChangeRule;
 import org.eclipse.fennec.event.atlas.model.mapping.DeletionRule;
 import org.eclipse.fennec.event.atlas.model.mapping.MappingPackage;
+import org.eclipse.fennec.event.atlas.model.mapping.MetadataMapping;
 import org.eclipse.fennec.event.atlas.model.mapping.NameMapping;
 import org.eclipse.fennec.event.atlas.model.mapping.ResourceMapping;
 import org.eclipse.fennec.event.atlas.model.mapping.TimestampMapping;
+import org.eclipse.fennec.event.atlas.model.mapping.ValueMapping;
 
 /**
  * <!-- begin-user-doc -->
@@ -59,9 +62,11 @@ import org.eclipse.fennec.event.atlas.model.mapping.TimestampMapping;
  *   <li>{@link org.eclipse.fennec.event.atlas.model.mapping.impl.ResourceMappingImpl#getTimestamp <em>Timestamp</em>}</li>
  *   <li>{@link org.eclipse.fennec.event.atlas.model.mapping.impl.ResourceMappingImpl#getMid <em>Mid</em>}</li>
  *   <li>{@link org.eclipse.fennec.event.atlas.model.mapping.impl.ResourceMappingImpl#getExtraMetadata <em>Extra Metadata</em>}</li>
+ *   <li>{@link org.eclipse.fennec.event.atlas.model.mapping.impl.ResourceMappingImpl#getMetadata <em>Metadata</em>}</li>
  *   <li>{@link org.eclipse.fennec.event.atlas.model.mapping.impl.ResourceMappingImpl#getDescriptionMapping <em>Description Mapping</em>}</li>
  *   <li>{@link org.eclipse.fennec.event.atlas.model.mapping.impl.ResourceMappingImpl#getChangeRule <em>Change Rule</em>}</li>
  *   <li>{@link org.eclipse.fennec.event.atlas.model.mapping.impl.ResourceMappingImpl#getDeletionRule <em>Deletion Rule</em>}</li>
+ *   <li>{@link org.eclipse.fennec.event.atlas.model.mapping.impl.ResourceMappingImpl#getValueMapping <em>Value Mapping</em>}</li>
  * </ul>
  *
  * @generated
@@ -148,6 +153,16 @@ public class ResourceMappingImpl extends EAttributeImpl implements ResourceMappi
 	protected EMap<String, String> extraMetadata;
 
 	/**
+	 * The cached value of the '{@link #getMetadata() <em>Metadata</em>}' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getMetadata()
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<MetadataMapping> metadata;
+
+	/**
 	 * The cached value of the '{@link #getDescriptionMapping() <em>Description Mapping</em>}' reference.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -176,6 +191,16 @@ public class ResourceMappingImpl extends EAttributeImpl implements ResourceMappi
 	 * @ordered
 	 */
 	protected DeletionRule deletionRule;
+
+	/**
+	 * The cached value of the '{@link #getValueMapping() <em>Value Mapping</em>}' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getValueMapping()
+	 * @generated
+	 * @ordered
+	 */
+	protected ValueMapping valueMapping;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -327,6 +352,19 @@ public class ResourceMappingImpl extends EAttributeImpl implements ResourceMappi
 	 * @generated
 	 */
 	@Override
+	public EList<MetadataMapping> getMetadata() {
+		if (metadata == null) {
+			metadata = new EObjectContainmentEList<MetadataMapping>(MetadataMapping.class, this, MappingPackage.RESOURCE_MAPPING__METADATA);
+		}
+		return metadata;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public NameMapping getDescriptionMapping() {
 		if (descriptionMapping != null && descriptionMapping.eIsProxy()) {
 			InternalEObject oldDescriptionMapping = (InternalEObject)descriptionMapping;
@@ -457,6 +495,51 @@ public class ResourceMappingImpl extends EAttributeImpl implements ResourceMappi
 	 * @generated
 	 */
 	@Override
+	public ValueMapping getValueMapping() {
+		return valueMapping;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public NotificationChain basicSetValueMapping(ValueMapping newValueMapping, NotificationChain msgs) {
+		ValueMapping oldValueMapping = valueMapping;
+		valueMapping = newValueMapping;
+		if (eNotificationRequired()) {
+			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, MappingPackage.RESOURCE_MAPPING__VALUE_MAPPING, oldValueMapping, newValueMapping);
+			if (msgs == null) msgs = notification; else msgs.add(notification);
+		}
+		return msgs;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setValueMapping(ValueMapping newValueMapping) {
+		if (newValueMapping != valueMapping) {
+			NotificationChain msgs = null;
+			if (valueMapping != null)
+				msgs = ((InternalEObject)valueMapping).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - MappingPackage.RESOURCE_MAPPING__VALUE_MAPPING, null, msgs);
+			if (newValueMapping != null)
+				msgs = ((InternalEObject)newValueMapping).eInverseAdd(this, EOPPOSITE_FEATURE_BASE - MappingPackage.RESOURCE_MAPPING__VALUE_MAPPING, null, msgs);
+			msgs = basicSetValueMapping(newValueMapping, msgs);
+			if (msgs != null) msgs.dispatch();
+		}
+		else if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, MappingPackage.RESOURCE_MAPPING__VALUE_MAPPING, newValueMapping, newValueMapping));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public void mapUnit(final EObject eobject, final Function<EObject, String> unitFunction) {
 		Objects.requireNonNull(unitFunction);
 		Objects.requireNonNull(eobject);
@@ -473,10 +556,14 @@ public class ResourceMappingImpl extends EAttributeImpl implements ResourceMappi
 		switch (featureID) {
 			case MappingPackage.RESOURCE_MAPPING__EXTRA_METADATA:
 				return ((InternalEList<?>)getExtraMetadata()).basicRemove(otherEnd, msgs);
+			case MappingPackage.RESOURCE_MAPPING__METADATA:
+				return ((InternalEList<?>)getMetadata()).basicRemove(otherEnd, msgs);
 			case MappingPackage.RESOURCE_MAPPING__CHANGE_RULE:
 				return basicSetChangeRule(null, msgs);
 			case MappingPackage.RESOURCE_MAPPING__DELETION_RULE:
 				return basicSetDeletionRule(null, msgs);
+			case MappingPackage.RESOURCE_MAPPING__VALUE_MAPPING:
+				return basicSetValueMapping(null, msgs);
 		}
 		return super.eInverseRemove(otherEnd, featureID, msgs);
 	}
@@ -503,6 +590,8 @@ public class ResourceMappingImpl extends EAttributeImpl implements ResourceMappi
 			case MappingPackage.RESOURCE_MAPPING__EXTRA_METADATA:
 				if (coreType) return getExtraMetadata();
 				else return getExtraMetadata().map();
+			case MappingPackage.RESOURCE_MAPPING__METADATA:
+				return getMetadata();
 			case MappingPackage.RESOURCE_MAPPING__DESCRIPTION_MAPPING:
 				if (resolve) return getDescriptionMapping();
 				return basicGetDescriptionMapping();
@@ -510,6 +599,8 @@ public class ResourceMappingImpl extends EAttributeImpl implements ResourceMappi
 				return getChangeRule();
 			case MappingPackage.RESOURCE_MAPPING__DELETION_RULE:
 				return getDeletionRule();
+			case MappingPackage.RESOURCE_MAPPING__VALUE_MAPPING:
+				return getValueMapping();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -543,6 +634,10 @@ public class ResourceMappingImpl extends EAttributeImpl implements ResourceMappi
 			case MappingPackage.RESOURCE_MAPPING__EXTRA_METADATA:
 				((EStructuralFeature.Setting)getExtraMetadata()).set(newValue);
 				return;
+			case MappingPackage.RESOURCE_MAPPING__METADATA:
+				getMetadata().clear();
+				getMetadata().addAll((Collection<? extends MetadataMapping>)newValue);
+				return;
 			case MappingPackage.RESOURCE_MAPPING__DESCRIPTION_MAPPING:
 				setDescriptionMapping((NameMapping)newValue);
 				return;
@@ -551,6 +646,9 @@ public class ResourceMappingImpl extends EAttributeImpl implements ResourceMappi
 				return;
 			case MappingPackage.RESOURCE_MAPPING__DELETION_RULE:
 				setDeletionRule((DeletionRule)newValue);
+				return;
+			case MappingPackage.RESOURCE_MAPPING__VALUE_MAPPING:
+				setValueMapping((ValueMapping)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);
@@ -582,6 +680,9 @@ public class ResourceMappingImpl extends EAttributeImpl implements ResourceMappi
 			case MappingPackage.RESOURCE_MAPPING__EXTRA_METADATA:
 				getExtraMetadata().clear();
 				return;
+			case MappingPackage.RESOURCE_MAPPING__METADATA:
+				getMetadata().clear();
+				return;
 			case MappingPackage.RESOURCE_MAPPING__DESCRIPTION_MAPPING:
 				setDescriptionMapping((NameMapping)null);
 				return;
@@ -590,6 +691,9 @@ public class ResourceMappingImpl extends EAttributeImpl implements ResourceMappi
 				return;
 			case MappingPackage.RESOURCE_MAPPING__DELETION_RULE:
 				setDeletionRule((DeletionRule)null);
+				return;
+			case MappingPackage.RESOURCE_MAPPING__VALUE_MAPPING:
+				setValueMapping((ValueMapping)null);
 				return;
 		}
 		super.eUnset(featureID);
@@ -615,12 +719,16 @@ public class ResourceMappingImpl extends EAttributeImpl implements ResourceMappi
 				return MID_EDEFAULT == null ? mid != null : !MID_EDEFAULT.equals(mid);
 			case MappingPackage.RESOURCE_MAPPING__EXTRA_METADATA:
 				return extraMetadata != null && !extraMetadata.isEmpty();
+			case MappingPackage.RESOURCE_MAPPING__METADATA:
+				return metadata != null && !metadata.isEmpty();
 			case MappingPackage.RESOURCE_MAPPING__DESCRIPTION_MAPPING:
 				return descriptionMapping != null;
 			case MappingPackage.RESOURCE_MAPPING__CHANGE_RULE:
 				return changeRule != null;
 			case MappingPackage.RESOURCE_MAPPING__DELETION_RULE:
 				return deletionRule != null;
+			case MappingPackage.RESOURCE_MAPPING__VALUE_MAPPING:
+				return valueMapping != null;
 		}
 		return super.eIsSet(featureID);
 	}

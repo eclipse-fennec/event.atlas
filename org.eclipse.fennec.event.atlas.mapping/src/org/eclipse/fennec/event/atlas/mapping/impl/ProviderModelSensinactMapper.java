@@ -48,8 +48,10 @@ import org.eclipse.fennec.event.atlas.model.mapping.ReferenceMapping;
 import org.eclipse.fennec.event.atlas.model.mapping.ReferenceResourceBinding;
 import org.eclipse.fennec.event.atlas.model.mapping.ResourceMapping;
 import org.eclipse.fennec.event.atlas.model.mapping.ServiceMapping;
+import org.eclipse.fennec.event.atlas.model.mapping.ValueMapping;
 import org.eclipse.sensinact.core.emf.model.EMFModel;
 import org.eclipse.sensinact.core.emf.model.SensinactEMFModelManager;
+import org.eclipse.sensinact.model.core.provider.ProviderPackage;
 import org.eclipse.sensinact.core.emf.twin.SensinactEMFDigitalTwin;
 import org.eclipse.sensinact.core.model.Model;
 import org.eclipse.sensinact.core.model.Resource;
@@ -124,6 +126,7 @@ public class ProviderModelSensinactMapper {
 		// registered against an existing provider used to end up with no generated resources
 		// at all, and pushes through it mapped nothing for those services.
 		generateReferencedResources(providerMapping);
+		dropGeneratedResourcesATypedServiceCannotHold(providerMapping);
 
 		// Validate against profile if one is referenced
 		if (nonNull(providerMapping.getProfile()) && nonNull(profileRegistry)) {
@@ -246,6 +249,7 @@ public class ProviderModelSensinactMapper {
 			if (isNull(model)) {
 				model = modelManager.createModel(actualProviderId).build();
 			}
+			makeDynamicIfTyped(providerMapping, model);
 //			mapService(model, adminMapping);
 //			mapAdminService(model, adminMapping);
 
@@ -314,14 +318,121 @@ public class ProviderModelSensinactMapper {
 	}
 
 	/**
+	 * Keeps a typed service to the resources its EClass declares.
+	 * <p>
+	 * A {@code referencedResource} is two things at once: the path that selects the service's
+	 * source element, which a typed service needs as much as any other, and a generator for
+	 * resources. Only the second one conflicts with a named EClass, and only when it actually
+	 * generates something - a selector ({@code exclude="false"} with no filter) generates
+	 * nothing. What it does generate comes from the referenced payload type, which has no
+	 * reason to match the service type, so anything the EClass does not declare is dropped here
+	 * rather than failing a payload with "Resource not found".
+	 */
+	private void dropGeneratedResourcesATypedServiceCannotHold(ProviderMapping providerMapping) {
+		for (ServiceMapping serviceMapping : providerMapping.getServices()) {
+			EClass serviceEClass = serviceMapping.getServiceEClass();
+			if (serviceEClass == null || serviceMapping.getTemporaryResources().isEmpty()) {
+				continue;
+			}
+			List<String> dropped = new ArrayList<>();
+			serviceMapping.getTemporaryResources().removeIf(resource -> {
+				boolean unknown = resource.getMid() == null
+						|| serviceEClass.getEStructuralFeature(resource.getMid()) == null;
+				if (unknown) {
+					dropped.add(resource.getMid());
+				}
+				return unknown;
+			});
+			if (!dropped.isEmpty()) {
+				logger.warning(String.format("Mapping '%s': service '%s' is typed %s, which does not declare the"
+						+ " generated resource(s) %s - they are dropped", providerMapping.getMid(),
+						serviceMapping.getMid(), serviceEClass.getName(), dropped));
+			}
+		}
+	}
+
+	/**
+	 * Makes the model's EClass a {@code DynamicProvider} when any of its services names an
+	 * EClass, because only such a provider can carry a service the model does not declare.
+	 * <p>
+	 * {@code ModelNexus.createServiceInstance} puts a typed service into the provider's
+	 * services map, and that map is what {@code DynamicProvider} adds; for a plain
+	 * {@code Provider} it refuses with "No Service with name … exists". The model manager
+	 * builds every model on {@code Provider}, so the supertype is exchanged here - while the
+	 * EClass is still dynamic and before the first provider is instantiated from it.
+	 *
+	 * @param providerMapping the mapping being registered
+	 * @param model the model just created or found for it
+	 */
+	private void makeDynamicIfTyped(ProviderMapping providerMapping, EMFModel model) {
+		boolean typed = providerMapping.getServices().stream()
+				.anyMatch(service -> service.getServiceEClass() != null);
+		if (!typed) {
+			return;
+		}
+		EClass modelEClass = model.getModelEClass();
+		if (ProviderPackage.Literals.DYNAMIC_PROVIDER.isSuperTypeOf(modelEClass)) {
+			return;
+		}
+		modelEClass.getESuperTypes().remove(ProviderPackage.Literals.PROVIDER);
+		modelEClass.getESuperTypes().add(ProviderPackage.Literals.DYNAMIC_PROVIDER);
+		logger.fine(String.format("Model '%s' carries a typed service, so it is a DynamicProvider",
+				modelEClass.getName()));
+	}
+
+	/**
 	 * Maps into a sensinact {@link Service}
 	 * @param model the {@link Model}
 	 * @param serviceMapping the {@link ServiceMapping}
 	 */
 	private Service mapService(Model model, ServiceMapping serviceMapping) {
-		Service service = model.getServices().get(serviceMapping.getMid());
+		if (serviceMapping.getServiceEClass() != null) {
+			// A service whose EClass the mapping names is not built from resource mappings and
+			// does not belong to the model: it is put on each provider with
+			// getOrCreateService(name, EClass), which the push path does. Adding it here would
+			// create a second, untyped service of the same name - and a frozen model would
+			// refuse it anyway.
+			logger.fine(String.format("Service '%s' carries the EClass %s, so it is created on the provider",
+					serviceMapping.getMid(), serviceMapping.getServiceEClass().getName()));
+			// name, unit and extraMetadata are written into the model resource at registration,
+			// and a typed service has no model resource: its metadata is what the EClass's own
+			// Metadata annotations carry. Said once, because a silent loss is worse than a line.
+			List<String> withModelMetadata = serviceMapping.getResources().stream()
+					.filter(resource -> !resource.getExtraMetadata().isEmpty() || resource.getUnit() != null
+							|| resource.getName() != null)
+					.map(ResourceMapping::getMid).toList();
+			if (!withModelMetadata.isEmpty()) {
+				logger.warning(String.format("Service '%s' is typed %s, so the name, unit and extraMetadata of"
+						+ " resource(s) %s are not written - a typed service takes them from the Metadata"
+						+ " annotations of its EClass", serviceMapping.getMid(),
+						serviceMapping.getServiceEClass().getName(), withModelMetadata));
+			}
+			return null;
+		}
+		return createServiceOn(model, serviceMapping, serviceMapping.getMid());
+	}
+
+	/**
+	 * Creates the service a mapping describes on a model, under a name the caller decides, and
+	 * fills it with the resources of that mapping.
+	 * <p>
+	 * Registration passes the mid, which is what a statically named service has always been
+	 * called. A payload-named service reaches this from the push path instead, through
+	 * {@code ValueMapperImpl}, because its name is not known before a payload carries it - and
+	 * it has to be the same code, so that a service built at push time carries the same
+	 * resource types, units and metadata as one built at registration.
+	 * <p>
+	 * Package private and static: it reads nothing of this mapper but its arguments.
+	 * @param model the model to extend. Must not be <code>null</code>
+	 * @param serviceMapping the mapping whose resources the service gets. Must not be
+	 * <code>null</code>
+	 * @param serviceName the name of the service on the model. Must not be <code>null</code>
+	 * @return the service, created or found
+	 */
+	static Service createServiceOn(Model model, ServiceMapping serviceMapping, String serviceName) {
+		Service service = model.getServices().get(serviceName);
 		if (isNull(service)) {
-			service = model.createService(serviceMapping.getMid()).build();
+			service = model.createService(serviceName).build();
 		}
 
 		for (ResourceMapping resourceMapping : serviceMapping.getResources()) {
@@ -453,9 +564,24 @@ public class ProviderModelSensinactMapper {
 			attribute.getEAnnotations().forEach(a -> resourceMapping.getEAnnotations().add(EcoreUtil.copy(a)));
 
 			// Set the complete feature path: base path + attribute
-			// This allows ValueMapperImpl to correctly extract values from the root object
-			if(nested) resourceMapping.getValueFeature().addAll(baseFeaturePath);
-			resourceMapping.getValueFeature().add(attribute);
+			// This allows ValueMapperImpl to correctly extract values from the root object.
+			//
+			// Where the path goes depends on whether this resource has anything to carry
+			// besides the path itself. A bound converter needs a valueMapping, because
+			// converterId lives on FeatureMapping and plain valueFeature is only a list of
+			// features. Without one the resource keeps the original shape, so the generated
+			// output of every mapping written so far is unchanged.
+			String boundConverterId = bindings.converterId(attribute);
+			if (boundConverterId == null) {
+				if(nested) resourceMapping.getValueFeature().addAll(baseFeaturePath);
+				resourceMapping.getValueFeature().add(attribute);
+			} else {
+				ValueMapping valueMapping = MappingFactory.eINSTANCE.createValueMapping();
+				if(nested) valueMapping.getFeaturePath().addAll(baseFeaturePath);
+				valueMapping.getFeaturePath().add(attribute);
+				valueMapping.setConverterId(boundConverterId);
+				resourceMapping.setValueMapping(valueMapping);
+			}
 
 			// Per-attribute settings from the reference mapping's bindings. Resolving them
 			// here is what keeps the engine ResourceMapping-only: a generated resource is
@@ -586,6 +712,10 @@ public class ProviderModelSensinactMapper {
 			return resolve(attribute, ReferenceResourceBinding::getUnit);
 		}
 
+		String converterId(EAttribute attribute) {
+			return resolve(attribute, ReferenceResourceBinding::getConverterId);
+		}
+
 		private <T> T resolve(EAttribute attribute, Function<ReferenceResourceBinding, T> setting) {
 			ReferenceResourceBinding specific = byAttribute.get(attribute);
 			if (specific != null) {
@@ -647,6 +777,17 @@ public class ProviderModelSensinactMapper {
 		// Get the last feature in the path - this determines the target type
 		EStructuralFeature lastFeature = featurePath.get(featurePath.size() - 1);
 		EClassifier targetType = lastFeature.getEType();
+
+		// A feature with no type is an unresolved proxy: the model it belongs to is not in this
+		// runtime. The registry parks such a mapping before it gets here, so this is the last
+		// line of defence - and a warning naming the feature beats a NullPointerException.
+		if (targetType == null) {
+			logger.warning(String.format(
+					"The feature path for %s ends in %s, which has no type - it is an unresolved proxy, so its "
+							+ "model is not deployed. Not mapping", contextDescription,
+					EcoreUtil.getURI(lastFeature)));
+			return null;
+		}
 
 		// Check if target is the Ecore EPackage (which we don't map)
 		if (targetType.getEPackage().getName().equals("ecore")) {

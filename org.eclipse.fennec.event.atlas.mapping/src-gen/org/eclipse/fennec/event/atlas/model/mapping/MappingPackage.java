@@ -44,7 +44,7 @@ import org.osgi.annotation.versioning.ProviderType;
  * @generated
  */
 @ProviderType
-@EPackage(uri = MappingPackage.eNS_URI, fingerprint = "fp1:a9227d7920f93e8572463f1e350d2e2e5a22a8da1f5e98ebf78db0cf0e35fe8f", genModel = "/model/event-atlas-mapping.genmodel", genModelSourceLocations = {"model/event-atlas-mapping.genmodel","org.eclipse.fennec.event.atlas.mapping/model/event-atlas-mapping.genmodel"}, ecore = "/model/event-atlas-mapping.ecore", ecoreSourceLocations = "/model/event-atlas-mapping.ecore")
+@EPackage(uri = MappingPackage.eNS_URI, fingerprint = "fp1:2a2fbfabeb85ac28432a6afe2357617f8f8e1093bc245a2296131bb196e77940", genModel = "/model/event-atlas-mapping.genmodel", genModelSourceLocations = {"model/event-atlas-mapping.genmodel","org.eclipse.fennec.event.atlas.mapping/model/event-atlas-mapping.genmodel"}, ecore = "/model/event-atlas-mapping.ecore", ecoreSourceLocations = "/model/event-atlas-mapping.ecore")
 public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	/**
 	 * The package name.
@@ -608,13 +608,22 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	int PROVIDER_MAPPING__PROFILE = MAPPING_FEATURE_COUNT + 4;
 
 	/**
+	 * The feature id for the '<em><b>Selector</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PROVIDER_MAPPING__SELECTOR = MAPPING_FEATURE_COUNT + 5;
+
+	/**
 	 * The number of structural features of the '<em>Provider Mapping</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int PROVIDER_MAPPING_FEATURE_COUNT = MAPPING_FEATURE_COUNT + 5;
+	int PROVIDER_MAPPING_FEATURE_COUNT = MAPPING_FEATURE_COUNT + 6;
 
 	/**
 	 * The operation id for the '<em>Map Id</em>' operation.
@@ -717,13 +726,22 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	int SERVICE_MAPPING__TEMPORARY_RESOURCES = MAPPING_FEATURE_COUNT + 2;
 
 	/**
+	 * The feature id for the '<em><b>Service EClass</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SERVICE_MAPPING__SERVICE_ECLASS = MAPPING_FEATURE_COUNT + 3;
+
+	/**
 	 * The number of structural features of the '<em>Service Mapping</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int SERVICE_MAPPING_FEATURE_COUNT = MAPPING_FEATURE_COUNT + 3;
+	int SERVICE_MAPPING_FEATURE_COUNT = MAPPING_FEATURE_COUNT + 4;
 
 	/**
 	 * The operation id for the '<em>Map Id</em>' operation.
@@ -997,13 +1015,22 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	int RESOURCE_MAPPING__EXTRA_METADATA = EcorePackage.EATTRIBUTE_FEATURE_COUNT + 5;
 
 	/**
+	 * The feature id for the '<em><b>Metadata</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int RESOURCE_MAPPING__METADATA = EcorePackage.EATTRIBUTE_FEATURE_COUNT + 6;
+
+	/**
 	 * The feature id for the '<em><b>Description Mapping</b></em>' reference.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int RESOURCE_MAPPING__DESCRIPTION_MAPPING = EcorePackage.EATTRIBUTE_FEATURE_COUNT + 6;
+	int RESOURCE_MAPPING__DESCRIPTION_MAPPING = EcorePackage.EATTRIBUTE_FEATURE_COUNT + 7;
 
 	/**
 	 * The feature id for the '<em><b>Change Rule</b></em>' containment reference.
@@ -1012,7 +1039,7 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int RESOURCE_MAPPING__CHANGE_RULE = EcorePackage.EATTRIBUTE_FEATURE_COUNT + 7;
+	int RESOURCE_MAPPING__CHANGE_RULE = EcorePackage.EATTRIBUTE_FEATURE_COUNT + 8;
 
 	/**
 	 * The feature id for the '<em><b>Deletion Rule</b></em>' containment reference.
@@ -1021,7 +1048,16 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int RESOURCE_MAPPING__DELETION_RULE = EcorePackage.EATTRIBUTE_FEATURE_COUNT + 8;
+	int RESOURCE_MAPPING__DELETION_RULE = EcorePackage.EATTRIBUTE_FEATURE_COUNT + 9;
+
+	/**
+	 * The feature id for the '<em><b>Value Mapping</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int RESOURCE_MAPPING__VALUE_MAPPING = EcorePackage.EATTRIBUTE_FEATURE_COUNT + 10;
 
 	/**
 	 * The number of structural features of the '<em>Resource Mapping</em>' class.
@@ -1030,7 +1066,7 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int RESOURCE_MAPPING_FEATURE_COUNT = EcorePackage.EATTRIBUTE_FEATURE_COUNT + 9;
+	int RESOURCE_MAPPING_FEATURE_COUNT = EcorePackage.EATTRIBUTE_FEATURE_COUNT + 11;
 
 	/**
 	 * The operation id for the '<em>Get EAnnotation</em>' operation.
@@ -1151,6 +1187,15 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	int ADMIN_MAPPING__TEMPORARY_RESOURCES = SERVICE_MAPPING__TEMPORARY_RESOURCES;
 
 	/**
+	 * The feature id for the '<em><b>Service EClass</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ADMIN_MAPPING__SERVICE_ECLASS = SERVICE_MAPPING__SERVICE_ECLASS;
+
+	/**
 	 * The feature id for the '<em><b>Friendly Name</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1232,13 +1277,58 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	int ADMIN_MAPPING__ELEVATION_REF = SERVICE_MAPPING_FEATURE_COUNT + 8;
 
 	/**
+	 * The feature id for the '<em><b>Friendly Name Mapping</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ADMIN_MAPPING__FRIENDLY_NAME_MAPPING = SERVICE_MAPPING_FEATURE_COUNT + 9;
+
+	/**
+	 * The feature id for the '<em><b>Latitude Mapping</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ADMIN_MAPPING__LATITUDE_MAPPING = SERVICE_MAPPING_FEATURE_COUNT + 10;
+
+	/**
+	 * The feature id for the '<em><b>Longitude Mapping</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ADMIN_MAPPING__LONGITUDE_MAPPING = SERVICE_MAPPING_FEATURE_COUNT + 11;
+
+	/**
+	 * The feature id for the '<em><b>Elevation Mapping</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ADMIN_MAPPING__ELEVATION_MAPPING = SERVICE_MAPPING_FEATURE_COUNT + 12;
+
+	/**
+	 * The feature id for the '<em><b>Extend Admin</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ADMIN_MAPPING__EXTEND_ADMIN = SERVICE_MAPPING_FEATURE_COUNT + 13;
+
+	/**
 	 * The number of structural features of the '<em>Admin Mapping</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int ADMIN_MAPPING_FEATURE_COUNT = SERVICE_MAPPING_FEATURE_COUNT + 9;
+	int ADMIN_MAPPING_FEATURE_COUNT = SERVICE_MAPPING_FEATURE_COUNT + 14;
 
 	/**
 	 * The operation id for the '<em>Map Id</em>' operation.
@@ -1266,34 +1356,6 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @ordered
 	 */
 	int ADMIN_MAPPING_OPERATION_COUNT = SERVICE_MAPPING_OPERATION_COUNT + 0;
-
-	/**
-	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.mapping.impl.MetadataMappingImpl <em>Metadata Mapping</em>}' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see org.eclipse.fennec.event.atlas.model.mapping.impl.MetadataMappingImpl
-	 * @see org.eclipse.fennec.event.atlas.model.mapping.impl.MappingPackageImpl#getMetadataMapping()
-	 * @generated
-	 */
-	int METADATA_MAPPING = 9;
-
-	/**
-	 * The number of structural features of the '<em>Metadata Mapping</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int METADATA_MAPPING_FEATURE_COUNT = 0;
-
-	/**
-	 * The number of operations of the '<em>Metadata Mapping</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int METADATA_MAPPING_OPERATION_COUNT = 0;
 
 	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.mapping.impl.FeatureMappingImpl <em>Feature Mapping</em>}' class.
@@ -1342,13 +1404,31 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	int FEATURE_MAPPING__COLLECTION_FILTER = 3;
 
 	/**
+	 * The feature id for the '<em><b>Converter Id</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_MAPPING__CONVERTER_ID = 4;
+
+	/**
+	 * The feature id for the '<em><b>Expression</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_MAPPING__EXPRESSION = 5;
+
+	/**
 	 * The number of structural features of the '<em>Feature Mapping</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int FEATURE_MAPPING_FEATURE_COUNT = 4;
+	int FEATURE_MAPPING_FEATURE_COUNT = 6;
 
 	/**
 	 * The number of operations of the '<em>Feature Mapping</em>' class.
@@ -1358,6 +1438,97 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @ordered
 	 */
 	int FEATURE_MAPPING_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.mapping.impl.MetadataMappingImpl <em>Metadata Mapping</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.impl.MetadataMappingImpl
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.impl.MappingPackageImpl#getMetadataMapping()
+	 * @generated
+	 */
+	int METADATA_MAPPING = 9;
+
+	/**
+	 * The feature id for the '<em><b>Function Id</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int METADATA_MAPPING__FUNCTION_ID = FEATURE_MAPPING__FUNCTION_ID;
+
+	/**
+	 * The feature id for the '<em><b>Feature Path</b></em>' reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int METADATA_MAPPING__FEATURE_PATH = FEATURE_MAPPING__FEATURE_PATH;
+
+	/**
+	 * The feature id for the '<em><b>Collection Index</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int METADATA_MAPPING__COLLECTION_INDEX = FEATURE_MAPPING__COLLECTION_INDEX;
+
+	/**
+	 * The feature id for the '<em><b>Collection Filter</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int METADATA_MAPPING__COLLECTION_FILTER = FEATURE_MAPPING__COLLECTION_FILTER;
+
+	/**
+	 * The feature id for the '<em><b>Converter Id</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int METADATA_MAPPING__CONVERTER_ID = FEATURE_MAPPING__CONVERTER_ID;
+
+	/**
+	 * The feature id for the '<em><b>Expression</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int METADATA_MAPPING__EXPRESSION = FEATURE_MAPPING__EXPRESSION;
+
+	/**
+	 * The feature id for the '<em><b>Key</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int METADATA_MAPPING__KEY = FEATURE_MAPPING_FEATURE_COUNT + 0;
+
+	/**
+	 * The number of structural features of the '<em>Metadata Mapping</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int METADATA_MAPPING_FEATURE_COUNT = FEATURE_MAPPING_FEATURE_COUNT + 1;
+
+	/**
+	 * The number of operations of the '<em>Metadata Mapping</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int METADATA_MAPPING_OPERATION_COUNT = FEATURE_MAPPING_OPERATION_COUNT + 0;
 
 	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.mapping.impl.TimestampMappingImpl <em>Timestamp Mapping</em>}' class.
@@ -1404,6 +1575,24 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @ordered
 	 */
 	int TIMESTAMP_MAPPING__COLLECTION_FILTER = FEATURE_MAPPING__COLLECTION_FILTER;
+
+	/**
+	 * The feature id for the '<em><b>Converter Id</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int TIMESTAMP_MAPPING__CONVERTER_ID = FEATURE_MAPPING__CONVERTER_ID;
+
+	/**
+	 * The feature id for the '<em><b>Expression</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int TIMESTAMP_MAPPING__EXPRESSION = FEATURE_MAPPING__EXPRESSION;
 
 	/**
 	 * The feature id for the '<em><b>Strategy</b></em>' attribute.
@@ -1497,6 +1686,24 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	int NAME_MAPPING__COLLECTION_FILTER = FEATURE_MAPPING__COLLECTION_FILTER;
 
 	/**
+	 * The feature id for the '<em><b>Converter Id</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NAME_MAPPING__CONVERTER_ID = FEATURE_MAPPING__CONVERTER_ID;
+
+	/**
+	 * The feature id for the '<em><b>Expression</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NAME_MAPPING__EXPRESSION = FEATURE_MAPPING__EXPRESSION;
+
+	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1568,6 +1775,24 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @ordered
 	 */
 	int VALUE_MAPPING__COLLECTION_FILTER = FEATURE_MAPPING__COLLECTION_FILTER;
+
+	/**
+	 * The feature id for the '<em><b>Converter Id</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int VALUE_MAPPING__CONVERTER_ID = FEATURE_MAPPING__CONVERTER_ID;
+
+	/**
+	 * The feature id for the '<em><b>Expression</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int VALUE_MAPPING__EXPRESSION = FEATURE_MAPPING__EXPRESSION;
 
 	/**
 	 * The feature id for the '<em><b>Value</b></em>' attribute.
@@ -1687,6 +1912,24 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @ordered
 	 */
 	int REFERENCE_MAPPING__COLLECTION_FILTER = FEATURE_MAPPING__COLLECTION_FILTER;
+
+	/**
+	 * The feature id for the '<em><b>Converter Id</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int REFERENCE_MAPPING__CONVERTER_ID = FEATURE_MAPPING__CONVERTER_ID;
+
+	/**
+	 * The feature id for the '<em><b>Expression</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int REFERENCE_MAPPING__EXPRESSION = FEATURE_MAPPING__EXPRESSION;
 
 	/**
 	 * The feature id for the '<em><b>Filter</b></em>' reference list.
@@ -2319,13 +2562,22 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	int REFERENCE_RESOURCE_BINDING__UNIT = 3;
 
 	/**
+	 * The feature id for the '<em><b>Converter Id</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int REFERENCE_RESOURCE_BINDING__CONVERTER_ID = 4;
+
+	/**
 	 * The number of structural features of the '<em>Reference Resource Binding</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int REFERENCE_RESOURCE_BINDING_FEATURE_COUNT = 4;
+	int REFERENCE_RESOURCE_BINDING_FEATURE_COUNT = 5;
 
 	/**
 	 * The number of operations of the '<em>Reference Resource Binding</em>' class.
@@ -2337,6 +2589,70 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	int REFERENCE_RESOURCE_BINDING_OPERATION_COUNT = 0;
 
 	/**
+	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.mapping.impl.MappingSelectorImpl <em>Selector</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.impl.MappingSelectorImpl
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.impl.MappingPackageImpl#getMappingSelector()
+	 * @generated
+	 */
+	int MAPPING_SELECTOR = 26;
+
+	/**
+	 * The feature id for the '<em><b>Source</b></em>' attribute list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int MAPPING_SELECTOR__SOURCE = 0;
+
+	/**
+	 * The feature id for the '<em><b>Source Excludes</b></em>' attribute list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int MAPPING_SELECTOR__SOURCE_EXCLUDES = 1;
+
+	/**
+	 * The feature id for the '<em><b>Type</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int MAPPING_SELECTOR__TYPE = 2;
+
+	/**
+	 * The feature id for the '<em><b>Dataschema</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int MAPPING_SELECTOR__DATASCHEMA = 3;
+
+	/**
+	 * The number of structural features of the '<em>Selector</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int MAPPING_SELECTOR_FEATURE_COUNT = 4;
+
+	/**
+	 * The number of operations of the '<em>Selector</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int MAPPING_SELECTOR_OPERATION_COUNT = 0;
+
+	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.mapping.TimestampStrategy <em>Timestamp Strategy</em>}' enum.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -2344,7 +2660,7 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.mapping.impl.MappingPackageImpl#getTimestampStrategy()
 	 * @generated
 	 */
-	int TIMESTAMP_STRATEGY = 26;
+	int TIMESTAMP_STRATEGY = 27;
 
 	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.mapping.ProviderStrategy <em>Provider Strategy</em>}' enum.
@@ -2354,7 +2670,7 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.mapping.impl.MappingPackageImpl#getProviderStrategy()
 	 * @generated
 	 */
-	int PROVIDER_STRATEGY = 27;
+	int PROVIDER_STRATEGY = 28;
 
 	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.event.atlas.model.mapping.DurationUnit <em>Duration Unit</em>}' enum.
@@ -2364,7 +2680,7 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.mapping.impl.MappingPackageImpl#getDurationUnit()
 	 * @generated
 	 */
-	int DURATION_UNIT = 28;
+	int DURATION_UNIT = 29;
 
 	/**
 	 * The meta object id for the '<em>EInstant</em>' data type.
@@ -2374,7 +2690,7 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.mapping.impl.MappingPackageImpl#getEInstant()
 	 * @generated
 	 */
-	int EINSTANT = 29;
+	int EINSTANT = 30;
 
 	/**
 	 * The meta object id for the '<em>Java String Function</em>' data type.
@@ -2384,7 +2700,7 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.mapping.impl.MappingPackageImpl#getJavaStringFunction()
 	 * @generated
 	 */
-	int JAVA_STRING_FUNCTION = 30;
+	int JAVA_STRING_FUNCTION = 31;
 
 	/**
 	 * The meta object id for the '<em>Java Instant Function</em>' data type.
@@ -2394,7 +2710,7 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.mapping.impl.MappingPackageImpl#getJavaInstantFunction()
 	 * @generated
 	 */
-	int JAVA_INSTANT_FUNCTION = 31;
+	int JAVA_INSTANT_FUNCTION = 32;
 
 	/**
 	 * The meta object id for the '<em>Java Object Function</em>' data type.
@@ -2404,7 +2720,7 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.event.atlas.model.mapping.impl.MappingPackageImpl#getJavaObjectFunction()
 	 * @generated
 	 */
-	int JAVA_OBJECT_FUNCTION = 32;
+	int JAVA_OBJECT_FUNCTION = 33;
 
 
 	/**
@@ -2743,6 +3059,17 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	EReference getProviderMapping_Profile();
 
 	/**
+	 * Returns the meta object for the containment reference '{@link org.eclipse.fennec.event.atlas.model.mapping.ProviderMapping#getSelector <em>Selector</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Selector</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.ProviderMapping#getSelector()
+	 * @see #getProviderMapping()
+	 * @generated
+	 */
+	EReference getProviderMapping_Selector();
+
+	/**
 	 * Returns the meta object for class '{@link org.eclipse.fennec.event.atlas.model.mapping.ServiceMapping <em>Service Mapping</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -2784,6 +3111,17 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 */
 	EReference getServiceMapping_TemporaryResources();
+
+	/**
+	 * Returns the meta object for the reference '{@link org.eclipse.fennec.event.atlas.model.mapping.ServiceMapping#getServiceEClass <em>Service EClass</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference '<em>Service EClass</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.ServiceMapping#getServiceEClass()
+	 * @see #getServiceMapping()
+	 * @generated
+	 */
+	EReference getServiceMapping_ServiceEClass();
 
 	/**
 	 * Returns the meta object for class '{@link org.eclipse.fennec.event.atlas.model.mapping.ResourceMapping <em>Resource Mapping</em>}'.
@@ -2862,6 +3200,17 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	EReference getResourceMapping_ExtraMetadata();
 
 	/**
+	 * Returns the meta object for the containment reference list '{@link org.eclipse.fennec.event.atlas.model.mapping.ResourceMapping#getMetadata <em>Metadata</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Metadata</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.ResourceMapping#getMetadata()
+	 * @see #getResourceMapping()
+	 * @generated
+	 */
+	EReference getResourceMapping_Metadata();
+
+	/**
 	 * Returns the meta object for the reference '{@link org.eclipse.fennec.event.atlas.model.mapping.ResourceMapping#getDescriptionMapping <em>Description Mapping</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -2893,6 +3242,17 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 */
 	EReference getResourceMapping_DeletionRule();
+
+	/**
+	 * Returns the meta object for the containment reference '{@link org.eclipse.fennec.event.atlas.model.mapping.ResourceMapping#getValueMapping <em>Value Mapping</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Value Mapping</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.ResourceMapping#getValueMapping()
+	 * @see #getResourceMapping()
+	 * @generated
+	 */
+	EReference getResourceMapping_ValueMapping();
 
 	/**
 	 * Returns the meta object for the '{@link org.eclipse.fennec.event.atlas.model.mapping.ResourceMapping#mapUnit(org.eclipse.emf.ecore.EObject, java.util.function.Function) <em>Map Unit</em>}' operation.
@@ -3014,6 +3374,61 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	EReference getAdminMapping_ElevationRef();
 
 	/**
+	 * Returns the meta object for the containment reference '{@link org.eclipse.fennec.event.atlas.model.mapping.AdminMapping#getFriendlyNameMapping <em>Friendly Name Mapping</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Friendly Name Mapping</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.AdminMapping#getFriendlyNameMapping()
+	 * @see #getAdminMapping()
+	 * @generated
+	 */
+	EReference getAdminMapping_FriendlyNameMapping();
+
+	/**
+	 * Returns the meta object for the containment reference '{@link org.eclipse.fennec.event.atlas.model.mapping.AdminMapping#getLatitudeMapping <em>Latitude Mapping</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Latitude Mapping</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.AdminMapping#getLatitudeMapping()
+	 * @see #getAdminMapping()
+	 * @generated
+	 */
+	EReference getAdminMapping_LatitudeMapping();
+
+	/**
+	 * Returns the meta object for the containment reference '{@link org.eclipse.fennec.event.atlas.model.mapping.AdminMapping#getLongitudeMapping <em>Longitude Mapping</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Longitude Mapping</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.AdminMapping#getLongitudeMapping()
+	 * @see #getAdminMapping()
+	 * @generated
+	 */
+	EReference getAdminMapping_LongitudeMapping();
+
+	/**
+	 * Returns the meta object for the containment reference '{@link org.eclipse.fennec.event.atlas.model.mapping.AdminMapping#getElevationMapping <em>Elevation Mapping</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Elevation Mapping</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.AdminMapping#getElevationMapping()
+	 * @see #getAdminMapping()
+	 * @generated
+	 */
+	EReference getAdminMapping_ElevationMapping();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.mapping.AdminMapping#isExtendAdmin <em>Extend Admin</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Extend Admin</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.AdminMapping#isExtendAdmin()
+	 * @see #getAdminMapping()
+	 * @generated
+	 */
+	EAttribute getAdminMapping_ExtendAdmin();
+
+	/**
 	 * Returns the meta object for class '{@link org.eclipse.fennec.event.atlas.model.mapping.MetadataMapping <em>Metadata Mapping</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -3022,6 +3437,17 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 */
 	EClass getMetadataMapping();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.mapping.MetadataMapping#getKey <em>Key</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Key</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.MetadataMapping#getKey()
+	 * @see #getMetadataMapping()
+	 * @generated
+	 */
+	EAttribute getMetadataMapping_Key();
 
 	/**
 	 * Returns the meta object for class '{@link org.eclipse.fennec.event.atlas.model.mapping.Mapping <em>Mapping</em>}'.
@@ -3150,6 +3576,28 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 */
 	EAttribute getFeatureMapping_CollectionFilter();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.mapping.FeatureMapping#getConverterId <em>Converter Id</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Converter Id</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.FeatureMapping#getConverterId()
+	 * @see #getFeatureMapping()
+	 * @generated
+	 */
+	EAttribute getFeatureMapping_ConverterId();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.mapping.FeatureMapping#getExpression <em>Expression</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Expression</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.FeatureMapping#getExpression()
+	 * @see #getFeatureMapping()
+	 * @generated
+	 */
+	EAttribute getFeatureMapping_Expression();
 
 	/**
 	 * Returns the meta object for class '{@link org.eclipse.fennec.event.atlas.model.mapping.TimestampMapping <em>Timestamp Mapping</em>}'.
@@ -3635,6 +4083,71 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 	EAttribute getReferenceResourceBinding_Unit();
 
 	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.mapping.ReferenceResourceBinding#getConverterId <em>Converter Id</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Converter Id</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.ReferenceResourceBinding#getConverterId()
+	 * @see #getReferenceResourceBinding()
+	 * @generated
+	 */
+	EAttribute getReferenceResourceBinding_ConverterId();
+
+	/**
+	 * Returns the meta object for class '{@link org.eclipse.fennec.event.atlas.model.mapping.MappingSelector <em>Selector</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Selector</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.MappingSelector
+	 * @generated
+	 */
+	EClass getMappingSelector();
+
+	/**
+	 * Returns the meta object for the attribute list '{@link org.eclipse.fennec.event.atlas.model.mapping.MappingSelector#getSource <em>Source</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute list '<em>Source</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.MappingSelector#getSource()
+	 * @see #getMappingSelector()
+	 * @generated
+	 */
+	EAttribute getMappingSelector_Source();
+
+	/**
+	 * Returns the meta object for the attribute list '{@link org.eclipse.fennec.event.atlas.model.mapping.MappingSelector#getSourceExcludes <em>Source Excludes</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute list '<em>Source Excludes</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.MappingSelector#getSourceExcludes()
+	 * @see #getMappingSelector()
+	 * @generated
+	 */
+	EAttribute getMappingSelector_SourceExcludes();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.mapping.MappingSelector#getType <em>Type</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Type</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.MappingSelector#getType()
+	 * @see #getMappingSelector()
+	 * @generated
+	 */
+	EAttribute getMappingSelector_Type();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.event.atlas.model.mapping.MappingSelector#getDataschema <em>Dataschema</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Dataschema</em>'.
+	 * @see org.eclipse.fennec.event.atlas.model.mapping.MappingSelector#getDataschema()
+	 * @see #getMappingSelector()
+	 * @generated
+	 */
+	EAttribute getMappingSelector_Dataschema();
+
+	/**
 	 * Returns the meta object for enum '{@link org.eclipse.fennec.event.atlas.model.mapping.TimestampStrategy <em>Timestamp Strategy</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -3997,6 +4510,14 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 		EReference PROVIDER_MAPPING__PROFILE = eINSTANCE.getProviderMapping_Profile();
 
 		/**
+		 * The meta object literal for the '<em><b>Selector</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference PROVIDER_MAPPING__SELECTOR = eINSTANCE.getProviderMapping_Selector();
+
+		/**
 		 * The meta object literal for the '{@link org.eclipse.fennec.event.atlas.model.mapping.impl.ServiceMappingImpl <em>Service Mapping</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -4029,6 +4550,14 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 		 * @generated
 		 */
 		EReference SERVICE_MAPPING__TEMPORARY_RESOURCES = eINSTANCE.getServiceMapping_TemporaryResources();
+
+		/**
+		 * The meta object literal for the '<em><b>Service EClass</b></em>' reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference SERVICE_MAPPING__SERVICE_ECLASS = eINSTANCE.getServiceMapping_ServiceEClass();
 
 		/**
 		 * The meta object literal for the '{@link org.eclipse.fennec.event.atlas.model.mapping.impl.ResourceMappingImpl <em>Resource Mapping</em>}' class.
@@ -4089,6 +4618,14 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 		EReference RESOURCE_MAPPING__EXTRA_METADATA = eINSTANCE.getResourceMapping_ExtraMetadata();
 
 		/**
+		 * The meta object literal for the '<em><b>Metadata</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference RESOURCE_MAPPING__METADATA = eINSTANCE.getResourceMapping_Metadata();
+
+		/**
 		 * The meta object literal for the '<em><b>Description Mapping</b></em>' reference feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -4111,6 +4648,14 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 		 * @generated
 		 */
 		EReference RESOURCE_MAPPING__DELETION_RULE = eINSTANCE.getResourceMapping_DeletionRule();
+
+		/**
+		 * The meta object literal for the '<em><b>Value Mapping</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference RESOURCE_MAPPING__VALUE_MAPPING = eINSTANCE.getResourceMapping_ValueMapping();
 
 		/**
 		 * The meta object literal for the '<em><b>Map Unit</b></em>' operation.
@@ -4203,6 +4748,46 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 		EReference ADMIN_MAPPING__ELEVATION_REF = eINSTANCE.getAdminMapping_ElevationRef();
 
 		/**
+		 * The meta object literal for the '<em><b>Friendly Name Mapping</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference ADMIN_MAPPING__FRIENDLY_NAME_MAPPING = eINSTANCE.getAdminMapping_FriendlyNameMapping();
+
+		/**
+		 * The meta object literal for the '<em><b>Latitude Mapping</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference ADMIN_MAPPING__LATITUDE_MAPPING = eINSTANCE.getAdminMapping_LatitudeMapping();
+
+		/**
+		 * The meta object literal for the '<em><b>Longitude Mapping</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference ADMIN_MAPPING__LONGITUDE_MAPPING = eINSTANCE.getAdminMapping_LongitudeMapping();
+
+		/**
+		 * The meta object literal for the '<em><b>Elevation Mapping</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference ADMIN_MAPPING__ELEVATION_MAPPING = eINSTANCE.getAdminMapping_ElevationMapping();
+
+		/**
+		 * The meta object literal for the '<em><b>Extend Admin</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute ADMIN_MAPPING__EXTEND_ADMIN = eINSTANCE.getAdminMapping_ExtendAdmin();
+
+		/**
 		 * The meta object literal for the '{@link org.eclipse.fennec.event.atlas.model.mapping.impl.MetadataMappingImpl <em>Metadata Mapping</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -4211,6 +4796,14 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 		 * @generated
 		 */
 		EClass METADATA_MAPPING = eINSTANCE.getMetadataMapping();
+
+		/**
+		 * The meta object literal for the '<em><b>Key</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute METADATA_MAPPING__KEY = eINSTANCE.getMetadataMapping_Key();
 
 		/**
 		 * The meta object literal for the '{@link org.eclipse.fennec.event.atlas.model.mapping.impl.MappingImpl <em>Mapping</em>}' class.
@@ -4311,6 +4904,22 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 		 * @generated
 		 */
 		EAttribute FEATURE_MAPPING__COLLECTION_FILTER = eINSTANCE.getFeatureMapping_CollectionFilter();
+
+		/**
+		 * The meta object literal for the '<em><b>Converter Id</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FEATURE_MAPPING__CONVERTER_ID = eINSTANCE.getFeatureMapping_ConverterId();
+
+		/**
+		 * The meta object literal for the '<em><b>Expression</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FEATURE_MAPPING__EXPRESSION = eINSTANCE.getFeatureMapping_Expression();
 
 		/**
 		 * The meta object literal for the '{@link org.eclipse.fennec.event.atlas.model.mapping.impl.TimestampMappingImpl <em>Timestamp Mapping</em>}' class.
@@ -4699,6 +5308,56 @@ public interface MappingPackage extends org.eclipse.emf.ecore.EPackage {
 		 * @generated
 		 */
 		EAttribute REFERENCE_RESOURCE_BINDING__UNIT = eINSTANCE.getReferenceResourceBinding_Unit();
+
+		/**
+		 * The meta object literal for the '<em><b>Converter Id</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute REFERENCE_RESOURCE_BINDING__CONVERTER_ID = eINSTANCE.getReferenceResourceBinding_ConverterId();
+
+		/**
+		 * The meta object literal for the '{@link org.eclipse.fennec.event.atlas.model.mapping.impl.MappingSelectorImpl <em>Selector</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.eclipse.fennec.event.atlas.model.mapping.impl.MappingSelectorImpl
+		 * @see org.eclipse.fennec.event.atlas.model.mapping.impl.MappingPackageImpl#getMappingSelector()
+		 * @generated
+		 */
+		EClass MAPPING_SELECTOR = eINSTANCE.getMappingSelector();
+
+		/**
+		 * The meta object literal for the '<em><b>Source</b></em>' attribute list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute MAPPING_SELECTOR__SOURCE = eINSTANCE.getMappingSelector_Source();
+
+		/**
+		 * The meta object literal for the '<em><b>Source Excludes</b></em>' attribute list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute MAPPING_SELECTOR__SOURCE_EXCLUDES = eINSTANCE.getMappingSelector_SourceExcludes();
+
+		/**
+		 * The meta object literal for the '<em><b>Type</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute MAPPING_SELECTOR__TYPE = eINSTANCE.getMappingSelector_Type();
+
+		/**
+		 * The meta object literal for the '<em><b>Dataschema</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute MAPPING_SELECTOR__DATASCHEMA = eINSTANCE.getMappingSelector_Dataschema();
 
 		/**
 		 * The meta object literal for the '{@link org.eclipse.fennec.event.atlas.model.mapping.TimestampStrategy <em>Timestamp Strategy</em>}' enum.
