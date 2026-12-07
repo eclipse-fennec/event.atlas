@@ -491,10 +491,9 @@ it walks its directory once at activation and never again.
 - **The four chat-completion bundles come from a Maven repo now.** Since
   2026-09-04 `eclipse-fennec/fennec-ai` publishes a snapshot, so the `LocalIndexedRepo` that used
   to carry local builds of the AI api/impl/models stopped carrying them, and `cnf/local` was
-  deleted along with its `-plugin.0.Local` registration in `cnf/build.bnd`. Both came back on
-  2026-09-26 for an unrelated bundle — see the SensiNact bullet under *Workspace & OSGi
-  conventions* — so a local build shadowing a published artifact is again possible here; keep
-  that directory empty of anything a repository can serve. They are declared in **`cnf/ext/nexus.maven`
+  deleted along with its `-plugin.0.Local` registration in `cnf/build.bnd`. Both came back from
+  2026-09-26 to 2026-12-07 for SensiNact gateway builds — see the SensiNact bullet under
+  *Workspace & OSGi conventions*. They are declared in **`cnf/ext/nexus.maven`
   at `1.0.0-SNAPSHOT`** (so both bndruns' `-runbundles` name them `[1.0.0,1.0.1)`) and fetched by
   the `-plugin.6.nexus` repo in `cnf/ext/nexus.bnd` (`.6` because `fennec.bnd` already holds
   `.5.Central`).
@@ -1133,7 +1132,7 @@ EPackages a runtime maps must be registered in that runtime.
   since 2026-10-26. Prefer that shape — a `-library:` entry kept for two third-party bundles is
   a whole upstream workspace's release cadence in the resolve path.
 - SensiNact itself (`org.eclipse.sensinact.gateway.*`) comes in through the dedicated
-  `cnf/ext/sensinact.bnd` repo (index `sensinact.maven`, Eclipse sensinact snapshots). **The
+  `cnf/ext/sensinact.bnd` repo (index `sensinact.maven`; snapshots from the DIM nexus, see below). **The
   history rework needs a gateway snapshot from 2026-09-10 or later.** That deployment had been
   stalled since 2026-05-07 — `0.0.2-20260507.121009-170`, which carries no `history-core` at all —
   and was fixed on 2026-09-10; it now publishes the whole gateway at one timestamp
@@ -1142,31 +1141,27 @@ EPackages a runtime maps must be registered in that runtime.
   `history-api` exports. **The hazard is now a stale cache, not the repo** — an older snapshot
   resolves to a history backend with no engine, silently. Check provenance against a pristine
   local repo (`local=<tmpdir>` on the plugin), not against `~/.m2`.
-  - **No gateway change is reachable through any repository, and `cnf/local` is the workaround.**
-    `sensinact-snapshots` has been frozen at `0.0.2-20260910.130036` (manifest `Git-SHA`
-    `9bab89a8`, 2026-09-08) since September, and the reason is not a stalled job: the gateway's
-    `ci-build.yml` deploys to the **Sonatype Central snapshot repository** now, so
-    `cnf/ext/sensinact.bnd` points at a repository the project no longer publishes to. The new
-    target is not working either — its `Deploy SNAPSHOT` job fails with
-    `401 Unauthorized` from `central.sonatype.com/repository/maven-snapshots/` on every master run
-    since at least 2026-11-04, and nothing has ever landed there. So a merged gateway PR arrives
-    nowhere, and `maven-metadata.xml` keeps getting a fresh `lastUpdated` with no build behind it:
-    compare the `Git-SHA` in the jar against the commit you want, never the metadata. Repointing
-    `sensinact.bnd` is worth doing only once Sonatype actually has content.
-    `cnf/local` therefore carries three local builds — `…northbound.sensorthings.rest.gateway`
-    (`0.0.2.202609240827`, gateway #769, since 2026-09-26) and the pair
-    `…core.emf-api` + `…core.impl` (`0.0.2.202611300848`, gateway #817, since 2026-11-30) — and
-    `cnf/build.bnd` registers the `LocalIndexedRepo`; `cnf/local/README.md` says when to delete
-    each. **Override the narrowest set that resolves.** #817 moves
-    `org.eclipse.sensinact.core.emf.{model,twin}` from 0.2.0 to 0.3.0, so its two bundles have to
-    travel together, but every other published bundle imports those at `[0.2,1)` and is unaffected.
-    Never take master as a whole: its `geo-json` (#765) imports `org.jspecify.annotations`, which
-    no index here provides.
+  - **Gateway snapshots come from the DIM nexus, as a workaround** (since 2026-12-07):
+    `snapshotUrl` in `cnf/ext/sensinact.bnd` is
+    `devel.data-in-motion.biz/nexus/repository/sensinact/`. No upstream repository carries a
+    current build: `sensinact-snapshots` on `repo.eclipse.org` has been frozen at
+    `0.0.2-20260910.130036` since September, because the gateway's `ci-build.yml` deploys to the
+    Sonatype Central snapshot repository now, and that `Deploy SNAPSHOT` job fails with
+    `401 Unauthorized`. The nexus holds a whole build of gateway master (`859abfd3`,
+    `0.0.2-20261207.131130`), **deployed by hand** - so a merged gateway PR is not there until
+    someone deploys again; compare the `Git-SHA` in a jar's manifest against the commit you want.
+    It carries gateway #769 (SensorThings resolves the history provider live) and #817 (an `Admin`
+    subclass with extra resources is visible to the declaration-based lookups), which retired the
+    three local builds `cnf/local` carried; the directory and its `-plugin.0.Local` registration
+    in `cnf/build.bnd` are gone. Point `snapshotUrl` back upstream once the project publishes.
+  - **Gateway master needs three bundles the September build did not**, all in `central.mvn`
+    and in every bndrun's `-runbundles`: `org.jspecify:jspecify` (imported by `geo-json`,
+    `filters.core` and `resource.selector` since #765) and the typed-event pair at `1.1.0-RC1`
+    (`org.osgi.service.typedevent` + `org.apache.aries.typedevent.bus`; `core.impl` imports the
+    package as `[1.1,2)`).
   - **Never `mvn install` the gateway into `~/.m2`.** It overwrites all 64 `0.0.2-SNAPSHOT` jars
     bnd reads without touching the `.jar.json` sidecars, so the cache serves a build it does not
-    describe, local resolves stop matching CI, and with master's jspecify import they stop
-    resolving at all (hit on 2026-09-26). Build the single module and copy its jar into
-    `cnf/local` instead.
+    describe and local resolves stop matching CI (hit on 2026-09-26).
   `central.mvn` additionally carries the Model Atlas client bundles
   (`org.eclipse.fennec.model.atlas:…rest.client.* / scope.api / action.api / eobject.provider` —
   `action.api` was split out of the client in the 2026-09-25 snapshot and had to be indexed on

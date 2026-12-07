@@ -1,20 +1,15 @@
 sensinact.version: 0.0.2-SNAPSHOT
 
-# The history rework (gateway PR #758, merged 2026-09-07) needs a snapshot built on or after
-# 2026-09-10: it introduced `history-core`, and the Eclipse snapshot deployment had been stalled
-# since 2026-05-07, so any older build in a cache lacks that bundle entirely and resolves to a
-# history backend with no engine. The deployment is running again and publishes the whole gateway
-# at one timestamp, which is what the SensorThings bundles need - they bind the `HistoryProvider`
-# service that only the reworked `history-api` exports.
-#
-# It has stalled again: nothing has been published since 0.0.2-20260910.130036 (built from
-# 9bab89a8, 2026-09-08), so gateway PR #769 is not reachable from here. cnf/local carries a local
-# build of the one bundle that needs it - see cnf/local/README.md. maven-metadata.xml gets a fresh
-# lastUpdated without a new build behind it, so check the Git-SHA in the jar's manifest.
+# Snapshots come from the DIM nexus - a workaround. The gateway stopped deploying to
+# repo.eclipse.org in September 2026 (frozen at 0.0.2-20260910.130036) and its deploy to Sonatype
+# Central Snapshots fails with 401, so no upstream repository carries a current build. The nexus
+# holds a build of gateway master (first one 2026-12-07, from 859abfd3) that is deployed by hand:
+# check the Git-SHA in a jar's manifest before assuming a gateway change is in it. Point
+# snapshotUrl back upstream once the project publishes again.
 -plugin.3.sensinact: \
 	aQute.bnd.repository.maven.provider.MavenBndRepository;\
 		releaseUrl=https://repo.eclipse.org/content/repositories/sensinact-releases/;\
-		snapshotUrl=https://repo.eclipse.org/content/repositories/sensinact-snapshots/;\
+		snapshotUrl=https://devel.data-in-motion.biz/nexus/repository/sensinact/;\
 		index=${.}/sensinact.maven;\
 		readOnly=true;\
         poll.time=10;\
