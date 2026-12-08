@@ -1272,7 +1272,7 @@ the protected **`main`** branch. Workflows delegate to **SHA-pinned reusable wor
   `extra-gradle-tasks` re-resolve `launch.bndrun` and export the docker runtime jar, so a bndrun
   that no longer resolves fails the PR (with `gradle-parallel: false` — bnd resolve/export tasks
   are not parallel-safe).
-- `snapshot.yml` / `release.yml` — `verify → release (do-release: false|true) → container + docs`,
+- `snapshot.yml` (also weekly and by hand, so the image picks up base image fixes) / `release.yml` — `verify → release (do-release: false|true) → container + docs`,
   gated by `needs:`. The release job exports `eventatlas.runtime_docker.jar` **in the same build
   that publishes to Maven** and uploads it (plus the mapping bundle jar, for the version tag) as
   the `release-jars` artifact.
