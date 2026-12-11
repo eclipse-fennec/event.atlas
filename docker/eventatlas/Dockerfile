@@ -42,7 +42,7 @@ RUN set -eux; \
     find "${RUNTIME_DIR}" -name '.keep' -delete; \
     chown -R 65532:65532 "${APP_HOME}"
 
-FROM gcr.io/distroless/java21-debian12:nonroot
+FROM gcr.io/distroless/java21-debian13:nonroot
 
 ARG APP_HOME
 ARG RUNTIME_DIR
