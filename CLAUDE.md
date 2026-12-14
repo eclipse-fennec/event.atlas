@@ -1089,7 +1089,7 @@ important thing to know, and the part that changed most recently:
     (`…mapping.test.component` failed to compile on exactly this). The bytecode still names
     `pushInstance(EObject)`, so bnd computes no package import: only `…mapping` and
     `…southbound.common` import `io.cloudevents.model.ce` at runtime.
-  - The bundle comes from the **`fennecEMFModels` library index** (`io.cloudevents.model`
+  - The bundle comes from the **`fennecEMFCommonModels` library index** (`io.cloudevents.model`
     1.0.2-SNAPSHOT), not from a `central.mvn` pin, and is in all three bndruns' `-runbundles`.
     That makes it the third `-runbundles` entry reachable only through a library - see the trap
     under *Workspace & OSGi conventions*; one `central.mvn` line decouples it if that index ever
@@ -1122,7 +1122,7 @@ EPackages a runtime maps must be registered in that runtime.
 - **Runtime/OSGi dependencies come from Maven Central via bnd**, listed in `cnf/ext/central.mvn`
   — *not* Gradle. Gradle `dependencies` are test-only. Broader dependency sets are switched on
   through `-library:` in `fennec.bnd` (`fennec`, `fennecTest`, `fennecJacoco`, `fennecEMF`,
-  `fennecM2X`, `fennecEMFModels`, `fennecCodec`);
+  `fennecM2X`, `fennecEMFCommonModels`, `fennecEMFModels`, `fennecCodec`);
   a project opts into a setup with e.g. `-library: enableEMF` / `enableOSGi-Test` in its own
   `bnd.bnd`. No project opts into `fennecM2X` — it is in the list purely because
   `fennecM2X.maven` is the only index naming `org.antlr:antlr4-runtime`; see the third

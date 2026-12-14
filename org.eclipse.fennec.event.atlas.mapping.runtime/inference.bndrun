@@ -166,11 +166,7 @@
 	io.cloudevents.model;version='[1.0.2,1.0.3)',\
 	org.antlr.antlr4-runtime;version='[4.13.2,4.13.3)',\
 	org.eclipse.fennec.event.atlas.mapping.ocl;version=snapshot,\
-	org.eclipse.fennec.m2x.ocl.api;version='[0.1.1,0.1.2)',\
-	org.eclipse.fennec.m2x.ocl.engine;version='[0.1.1,0.1.2)',\
-	org.eclipse.fennec.m2x.ocl.model;version='[0.1.1,0.1.2)',\
-	org.eclipse.fennec.m2x.ocl.parser;version='[0.1.1,0.1.2)',\
-	org.eclipse.fennec.m2x.unit;version='[0.1.1,0.1.2)',\
+	org.eclipse.fennec.m2x.ocl.model;version='[0.1.0,0.1.1)',\
 	jakarta.activation-api;version='[2.1.4,2.1.5)',\
 	jakarta.xml.bind-api;version='[4.0.5,4.0.6)',\
 	javassist;version='[3.33.0,3.33.1)',\
@@ -189,4 +185,8 @@
 	org.glassfish.jersey.inject.jersey-hk2;version='[3.1.12,3.1.13)',\
 	org.glassfish.jersey.media.jersey-media-jaxb;version='[3.1.12,3.1.13)',\
 	org.glassfish.jersey.media.jersey-media-sse;version='[3.1.12,3.1.13)',\
-	org.objectweb.asm;version='[9.11.1,9.11.2)'
+	org.objectweb.asm;version='[9.11.1,9.11.2)',\
+	org.eclipse.fennec.m2x.ocl.api;version='[0.1.0,0.1.1)',\
+	org.eclipse.fennec.m2x.ocl.engine;version='[0.1.0,0.1.1)',\
+	org.eclipse.fennec.m2x.ocl.parser;version='[0.1.0,0.1.1)',\
+	org.eclipse.fennec.m2x.unit;version='[0.1.0,0.1.1)'
