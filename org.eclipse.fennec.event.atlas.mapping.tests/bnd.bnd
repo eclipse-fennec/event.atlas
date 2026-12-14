@@ -40,7 +40,7 @@ src=${^src},src-gen
 	data=data,\
 	model=model
 	
-Bundle-Version: 1.0.0.SNAPSHOT
+Bundle-Version: ${base-version}.SNAPSHOT
 
 # Sometimes without DynamicImport Mockito will not find certain classes
 #DynamicImport-Package: *

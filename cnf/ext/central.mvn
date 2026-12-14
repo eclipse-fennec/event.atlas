@@ -202,7 +202,7 @@ org.eclipse.fennec.models:org.eclipse.fennec.models.library:0.1.0-SNAPSHOT
 # The shared atlas configuration model (eclipse-fennec/fennec.models). The deployment metamodel
 # takes DcatPublication from it (fennec.models#36) instead of carrying its own copy, as the
 # Data Atlas configuration model does. Needs build 16 (2026-12-03) or later.
-org.eclipse.fennec.models:org.eclipse.fennec.atlas.configuration.model:1.0.0-SNAPSHOT
+org.eclipse.fennec.models:org.eclipse.fennec.atlas.configuration.model:0.1.0-SNAPSHOT
 
 # Dropwizard metrics - the sensinact gateway core's metrics support. cnf/ext/sensinact.maven
 # also pins it, but the Eclipse SensiNact repos do not serve third-party artifacts, so it has
@@ -270,7 +270,7 @@ org.eclipse.fennec.mcp:org.eclipse.fennec.mcp.endpoint:0.1.0-SNAPSHOT
 org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.api:0.1.0-SNAPSHOT
 org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.impl:0.1.0-SNAPSHOT
 org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.osgi:0.1.0-SNAPSHOT
-org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.dcatap.de.model:1.0.0-SNAPSHOT
+org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.dcatap.de.model:0.1.0-SNAPSHOT
 
 # JSpecify annotations - imported by the gateway's geo-json, filters.core and resource.selector
 # since gateway #765.

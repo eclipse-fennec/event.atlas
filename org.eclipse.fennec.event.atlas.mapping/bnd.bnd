@@ -26,7 +26,7 @@ src: src-gen,src
 -includeresource: \
 	data=data
 
-Bundle-Version: 1.0.0.SNAPSHOT
+Bundle-Version: ${base-version}.SNAPSHOT
 
 -buildpath: \
 	org.osgi.util.promise;version=latest,\

@@ -115,7 +115,7 @@
 	org.eclipse.fennec.dcat.atlas.client.api;version='[0.1.0,0.1.1)',\
 	org.eclipse.fennec.dcat.atlas.client.impl;version='[0.1.0,0.1.1)',\
 	org.eclipse.fennec.dcat.atlas.client.osgi;version='[0.1.0,0.1.1)',\
-	org.eclipse.fennec.dcat.atlas.dcatap.de.model;version='[1.0.0,1.0.1)',\
+	org.eclipse.fennec.dcat.atlas.dcatap.de.model;version='[0.1.0,0.1.1)',\
 	org.eclipse.fennec.emf.osgi.component.minimal;version='[1.1.0,1.1.1)',\
 	org.eclipse.fennec.emf.osgi.eobject.registry;version='[1.1.0,1.1.1)',\
 	org.eclipse.fennec.emf.osgi.metadata;version='[1.1.0,1.1.1)',\
@@ -189,7 +189,7 @@
 	io.cloudevents.model;version='[1.0.2,1.0.3)',\
 	tx-control-provider-jdbc-local;version='[1.0.1,1.0.2)',\
 	tx-control-service-local;version='[1.0.1,1.0.2)',\
-	org.eclipse.fennec.atlas.configuration.model;version='[1.0.0,1.0.1)',\
+	org.eclipse.fennec.atlas.configuration.model;version='[0.1.0,0.1.1)',\
 	jakarta.activation-api;version='[2.1.4,2.1.5)',\
 	jakarta.xml.bind-api;version='[4.0.5,4.0.6)',\
 	javassist;version='[3.33.0,3.33.1)',\
