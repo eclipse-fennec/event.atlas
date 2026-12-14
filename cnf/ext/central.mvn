@@ -267,9 +267,9 @@ org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5
 org.eclipse.fennec.mcp:org.eclipse.fennec.mcp.endpoint:0.1.0-SNAPSHOT
 
 #DCAT
-org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.api:1.0.0-SNAPSHOT
-org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.impl:1.0.0-SNAPSHOT
-org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.osgi:1.0.0-SNAPSHOT
+org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.api:0.1.0-SNAPSHOT
+org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.impl:0.1.0-SNAPSHOT
+org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.osgi:0.1.0-SNAPSHOT
 org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.dcatap.de.model:1.0.0-SNAPSHOT
 
 # JSpecify annotations - imported by the gateway's geo-json, filters.core and resource.selector
