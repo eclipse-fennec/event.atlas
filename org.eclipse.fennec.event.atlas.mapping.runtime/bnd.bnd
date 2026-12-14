@@ -12,4 +12,4 @@ Bundle-Description: Runtime assembly project: carries the launch and docker bndr
 javac.source: 21
 javac.target: 21
 
-Bundle-Version: 1.0.0.SNAPSHOT
+Bundle-Version: ${base-version}.SNAPSHOT

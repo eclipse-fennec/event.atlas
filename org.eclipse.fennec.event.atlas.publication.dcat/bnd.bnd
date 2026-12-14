@@ -10,7 +10,7 @@ Bundle-Description: Omittable publication handler: reads the publication section
 
 -library: enableEMF
 
-Bundle-Version: 1.0.0.SNAPSHOT
+Bundle-Version: ${base-version}.SNAPSHOT
 
 -buildpath: \
 	org.eclipse.fennec.atlas.configuration.model;version=latest,\

@@ -24,7 +24,7 @@ src: src-gen,src
 # bundle finds the .ecore. examples/ travels with it as documentation.
 -includeresource.model: model=model
 
-Bundle-Version: 1.0.0.SNAPSHOT
+Bundle-Version: ${base-version}.SNAPSHOT
 
 -buildpath: \
 	org.eclipse.fennec.atlas.configuration.model;version=latest,\
